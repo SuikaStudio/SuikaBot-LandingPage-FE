@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Side-by-side layouts only on landscape-shaped screens: desktops, landscape tablets and wide landscape phones.
+   Portrait screens of any width (tall tablets, rotated monitors) keep the single column. Keep in sync with WIDE_QUERY. */
+@custom-variant big {
+  @media (min-width: 1600px) and (min-height: 860px) and (min-aspect-ratio: 1/1) {
+    @slot;
+  }
+  @media (min-width: 1000px) and (min-height: 1500px) and (max-aspect-ratio: 1/1) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+    @slot;
+  }
+  @media (min-width: 700px) and (min-aspect-ratio: 3/2) {
+    @slot;
+  }
+}
+
 @theme {
   --color-surface: #fdfbf4;
   --color-surface-2: #f4f0d7;
@@ -12,8 +32,43 @@
   --color-red: #f25e5e;
   --color-salmon: #f4978e;
   --color-yellow: #f2c94c;
+  /* Fixed dark ink for text on lime and yellow fills, the same in both themes. */
+  --color-ink: #1b240f;
+  /* WhatsApp mock palette, switched to WhatsApp's dark palette in dark mode. */
+  --color-wa-bg: #efe7dc;
+  --color-wa-head: #f6f5f0;
+  --color-wa-line: #e3e0d6;
+  --color-wa-in: #ffffff;
+  --color-wa-out: #d9fdd3;
+  --color-wa-meta: #5f6358;
+  --color-wa-link: #2f7bbd;
+  --color-wa-wave: #8a9080;
+  --color-wa-accent: #3f5d2e;
+  --color-wa-dot: rgba(27, 36, 15, 0.07);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* Dark is the default theme: the inline script in layout.tsx sets data-theme before paint.
+   A section can also carry data-theme="dark" to stay dark in light mode (the Traktir stage does). */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #10150b;
+  --color-surface-2: #1a2112;
+  --color-line: #313b25;
+  --color-text: #eef0e4;
+  --color-muted: #a9ae9b;
+  --color-green-text: #b8d672;
+  --color-wa-bg: #0b141a;
+  --color-wa-head: #1f2c33;
+  --color-wa-line: #2a3942;
+  --color-wa-in: #202c33;
+  --color-wa-out: #005c4b;
+  --color-wa-meta: #8fa3ad;
+  --color-wa-link: #53bdeb;
+  --color-wa-wave: #8696a0;
+  --color-wa-accent: #00a884;
+  --color-wa-dot: rgba(233, 237, 239, 0.05);
 }
 
 @layer base {
@@ -30,7 +85,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #3f5d2e;
+    outline: 2px solid var(--color-green-text);
     outline-offset: 2px;
   }
 
@@ -51,11 +106,12 @@
   }
 }
 
-/* Hero background: three blurred blobs (transform only) plus an SVG grain layer. */
+/* Hero background: three soft blobs (transform only) plus an SVG grain layer.
+   The blobs are radial gradients that already fade to transparent, so there is no blur filter or blend mode here:
+   a blur over moving children has to be redrawn every frame and was the page's heaviest paint work. */
 .aura-fade {
   position: absolute;
   inset: -20%;
-  filter: blur(38px) saturate(1.1);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
 }
 @media (min-width: 768px) {
@@ -66,7 +122,6 @@
 .aura-blob {
   position: absolute;
   border-radius: 50%;
-  mix-blend-mode: multiply;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   animation-direction: alternate;
@@ -103,6 +158,13 @@
   animation-name: aura-drift3;
   animation-duration: 26s;
 }
+:root[data-theme="dark"] .aura-r1 { opacity: 0.22; }
+:root[data-theme="dark"] .aura-r2 { opacity: 0.2; }
+:root[data-theme="dark"] .aura-r3 { opacity: 0.14; }
+:root[data-theme="dark"] .aura-grain {
+  opacity: 0.12;
+  mix-blend-mode: screen;
+}
 @keyframes aura-drift1 {
   to { transform: rotate(-14deg) translate(8%, 6%) scale(1.08); }
 }
@@ -132,6 +194,9 @@
 .hero-mark {
   background: linear-gradient(transparent 62%, var(--color-lime) 62%);
 }
+:root[data-theme="dark"] .hero-mark {
+  background: linear-gradient(transparent 62%, rgba(167, 201, 87, 0.38) 62%);
+}
 
 .chat-bubble {
   animation: chat-in 0.3s ease both;
@@ -140,7 +205,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #8a9080;
+  background: var(--color-wa-wave);
   animation: chat-blink 1s infinite;
 }
 .chat-dot:nth-child(2) { animation-delay: 0.15s; }
@@ -150,4 +215,473 @@
 }
 @keyframes chat-blink {
   50% { opacity: 0.25; }
+}
+
+/* Phone mock: dotted chat wallpaper and WhatsApp-style bubble tails, CSS only. */
+.chat-wall {
+  background-color: var(--color-wa-bg);
+  background-image: radial-gradient(var(--color-wa-dot) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+.chat-tail-out::after,
+.chat-tail-in::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 12px;
+}
+.chat-tail-out::after {
+  right: -7px;
+  background: var(--color-wa-out);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.chat-tail-in::after {
+  left: -7px;
+  background: var(--color-wa-in);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+/* Showcase: the new leaderboard row or testimonial card drops in when its slide becomes active. */
+[data-active="true"] .anim-pop {
+  animation: pop-in 0.6s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+}
+
+/* "Cara pakai" card stack. Depth offsets come from --tx/--ty/--sc set per card. */
+.howto-card {
+  transform: translate(var(--tx), var(--ty)) scale(var(--sc));
+}
+.howto-chat {
+  height: 240px;
+}
+@media (min-width: 640px) {
+  .howto-chat {
+    height: 250px;
+  }
+}
+@media (min-width: 768px) {
+  .howto-chat {
+    height: 280px;
+  }
+}
+/* Pinned: the chat area gives up height first so the card, its copy and the step buttons stay on screen. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1), (min-width: 700px) and (min-aspect-ratio: 3/2) {
+  .howto-pinned .howto-chat {
+    height: clamp(120px, calc(100svh - 380px), 240px);
+  }
+}
+/* Card shuffle: the front card drops down, then tucks in at the back (and the reverse when scrolling up). */
+.howto-card[data-shuffle="out"] {
+  animation: howto-shuffle-out 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.howto-card[data-shuffle="in"] {
+  animation: howto-shuffle-in 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes howto-shuffle-out {
+  0% { transform: translate(0, 0) scale(1); z-index: 20; opacity: 1; }
+  45% { transform: translate(-6%, 78%) rotate(-5deg) scale(0.96); z-index: 20; opacity: 1; }
+  55% { z-index: 0; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(var(--sc)); z-index: 0; }
+}
+@keyframes howto-shuffle-in {
+  0% { transform: translate(48px, -48px) scale(0.85); z-index: 0; opacity: 0; }
+  45% { transform: translate(-6%, 78%) rotate(-5deg) scale(0.96); z-index: 0; opacity: 1; }
+  55% { z-index: 20; }
+  100% { transform: translate(0, 0) scale(1); z-index: 20; }
+}
+/* Side copy settles in with a small wobble; cards wiggle under the pointer (rotate/translate compose with the stack transform). */
+@media (prefers-reduced-motion: no-preference) {
+  .howto-wobble {
+    transform-origin: 0% 100%;
+    animation: howto-wobble 0.7s 0.1s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  .howto-card:not([data-shuffle]):hover {
+    animation: howto-wiggle 0.55s ease-in-out;
+  }
+  .howto-card[data-active="false"]:hover {
+    translate: 6px -8px;
+  }
+}
+@keyframes howto-wobble {
+  0% { opacity: 0; transform: translateY(14px) rotate(-3deg); }
+  55% { opacity: 1; transform: translateY(-3px) rotate(1.5deg); }
+  80% { transform: translateY(1px) rotate(-0.6deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes howto-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -1.6deg; }
+  55% { rotate: 1.2deg; }
+  80% { rotate: -0.5deg; }
+}
+
+/* Traktir: an atmosphere card that grows to full bleed while the stage is pinned, then the board sits on the same ground. */
+.traktir-ground {
+  background-color: #070b05;
+  timeline-scope: --traktir-stage;
+}
+.traktir-atmos {
+  background:
+    radial-gradient(50% 45% at 72% 18%, rgba(167, 201, 87, 0.42), transparent 70%),
+    radial-gradient(55% 55% at 18% 40%, rgba(24, 120, 104, 0.6), transparent 72%),
+    radial-gradient(45% 40% at 60% 85%, rgba(20, 84, 70, 0.5), transparent 70%),
+    radial-gradient(25% 25% at 48% 52%, rgba(244, 200, 80, 0.12), transparent 70%),
+    #0b1a12;
+}
+.traktir-atmos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.traktir-stage {
+  height: 70svh;
+}
+.traktir-sticky {
+  height: 100%;
+}
+.traktir-card {
+  clip-path: inset(0 round 0);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .traktir-stage {
+      height: 215svh;
+      view-timeline-name: --traktir-stage;
+    }
+    .traktir-sticky {
+      position: sticky;
+      top: 4rem;
+      height: calc(100svh - 4rem);
+    }
+    .traktir-card {
+      --from: inset(24% 28% round 28px);
+      animation: traktir-grow linear both;
+      animation-timeline: --traktir-stage;
+      animation-range: contain 0% contain 35%;
+    }
+    /* Once the card fills the screen the title leaves and the board rises into its place. */
+    .traktir-title {
+      animation: traktir-title-out linear both;
+      animation-timeline: --traktir-stage;
+      animation-range: contain 33% contain 55%;
+    }
+    .traktir-board {
+      margin-top: -80svh;
+    }
+    .traktir-hint {
+      animation: traktir-fade linear both;
+      animation-timeline: --traktir-stage;
+      animation-range: contain 0% contain 15%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+    .traktir-card {
+      --from: inset(26% 6% round 24px);
+    }
+  }
+}
+/* On a light page the stage stays dark enough for light text, but shifts to a forest green instead of near black. */
+:root[data-theme="light"] .traktir-ground {
+  background-color: #1a3022;
+}
+:root[data-theme="light"] .traktir-atmos {
+  background:
+    radial-gradient(50% 45% at 72% 18%, rgba(167, 201, 87, 0.55), transparent 70%),
+    radial-gradient(55% 55% at 18% 40%, rgba(42, 150, 120, 0.6), transparent 72%),
+    radial-gradient(45% 40% at 60% 85%, rgba(56, 120, 80, 0.55), transparent 70%),
+    radial-gradient(25% 25% at 48% 52%, rgba(244, 200, 80, 0.16), transparent 70%),
+    #1d3a28;
+}
+@keyframes traktir-grow {
+  from { clip-path: var(--from); }
+  to { clip-path: inset(0 round 0); }
+}
+@keyframes traktir-title-out {
+  to { opacity: 0; transform: translateY(-6vh) scale(0.94); }
+}
+@keyframes traktir-fade {
+  to { opacity: 0; }
+}
+
+/* "Apa kata mereka": rows drift in opposite directions; edges fade so cards slide in and out softly. */
+.tm-row {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+.tm-track {
+  animation: tm-left linear infinite;
+}
+.tm-row[data-dir="right"] .tm-track {
+  animation-name: tm-right;
+}
+.tm-wall[data-paused="true"] .tm-track,
+.tm-row:hover .tm-track {
+  animation-play-state: paused;
+}
+@keyframes tm-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes tm-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.tm-section {
+  background:
+    radial-gradient(40% 35% at 15% 20%, color-mix(in srgb, var(--color-lime) 14%, transparent), transparent 70%),
+    radial-gradient(35% 40% at 85% 80%, color-mix(in srgb, var(--color-green-text) 12%, transparent), transparent 70%);
+}
+/* Entrance, once: the heading settles, each row slides in from the side it travels from, and cards drop in tilted then straighten. */
+@media (prefers-reduced-motion: no-preference) {
+  .tm-section[data-inview="false"] .tm-head,
+  .tm-section[data-inview="false"] .tm-row,
+  .tm-section[data-inview="false"] .tm-card {
+    opacity: 0;
+  }
+  .tm-section[data-inview="true"] .tm-head {
+    animation: tm-head-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .tm-section[data-inview="true"] .tm-row {
+    animation: tm-row-in-left 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .tm-section[data-inview="true"] .tm-row[data-dir="right"] {
+    animation-name: tm-row-in-right;
+    animation-delay: 0.12s;
+  }
+  .tm-section[data-inview="true"] .tm-card {
+    animation: tm-card-in 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+@keyframes tm-head-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+/* The soft blur in these two entrances is redrawn every frame, so only desktops with a mouse get it; phones and
+   tablets keep the same motion without the blur. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  @keyframes traktir-title-out {
+    to { opacity: 0; transform: translateY(-6vh) scale(0.94); filter: blur(6px); }
+  }
+  @keyframes tm-head-in {
+    from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+  }
+}
+@keyframes tm-row-in-left {
+  from { opacity: 0; transform: translateX(18%); }
+}
+@keyframes tm-row-in-right {
+  from { opacity: 0; transform: translateX(-18%); }
+}
+@keyframes tm-card-in {
+  from { opacity: 0; transform: translateY(48px) rotate(var(--tilt, 0deg)) scale(0.92); }
+}
+/* Short screens: tighten the frame around the wall so the section still fits one screen. */
+@media (max-height: 720px) {
+  .tm-section {
+    padding-block: 1rem;
+  }
+  .tm-section .tm-head:first-child {
+    margin-bottom: 1rem;
+  }
+  .tm-section .tm-head:first-child h2 {
+    font-size: 2rem;
+  }
+  .tm-section .tm-head:last-child {
+    margin-top: 1rem;
+  }
+}
+
+/* Status: a soft glow behind the hero, the mascot bobbing in, a dot that breathes a few times on online numbers.
+   Both stop within 5 seconds, so they need no pause control. */
+.status-glow {
+  background:
+    radial-gradient(45% 60% at 85% 40%, color-mix(in srgb, var(--color-lime) 22%, transparent), transparent 70%),
+    radial-gradient(35% 50% at 10% 100%, color-mix(in srgb, var(--color-green-text) 12%, transparent), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-mascot {
+    animation: status-float 1.6s ease-in-out 2;
+  }
+  .bot-pulse {
+    animation: bot-pulse 1.6s ease-in-out 3;
+  }
+}
+@keyframes status-float {
+  50% { transform: translateY(-10px) rotate(-1.5deg); }
+}
+@keyframes bot-pulse {
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+/* Theme toggle: the watermelon slice turns once when the mode changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-spin {
+    animation: theme-spin 0.45s cubic-bezier(0.3, 0.7, 0.2, 1.2);
+  }
+}
+@keyframes theme-spin {
+  0% { transform: rotate(-180deg) scale(0.6); opacity: 0.4; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* Short phones (about 480-700px tall): shrink the pinned "Yang bisa SuikaBot lakukan" and "Cara pakai" frames so
+   text, chat and controls all fit one screen and the scroll story still works. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .showcase-pinned h2 { margin-bottom: 0.5rem; }
+  .showcase-pinned h3 { font-size: 1.25rem; margin-bottom: 0.375rem; }
+  .showcase-pinned h3 + p { font-size: 0.875rem; line-height: 1.45; }
+  .showcase-pinned h3 ~ p:last-child { margin-top: 0.5rem; }
+  .showcase-pinned code { font-size: 12px; padding-block: 2px; }
+
+  .howto-pinned .howto-steplabel { display: none; }
+  .howto-pinned h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .howto-pinned .howto-steptitle { font-size: 1.125rem; margin-bottom: 0.25rem; }
+  .howto-pinned .howto-stepbody { font-size: 0.875rem; line-height: 1.45; }
+  .howto-pinned .howto-action { margin-top: 0.5rem; }
+  .howto-pinned .howto-nav { margin-top: 0.75rem; }
+}
+/* Very narrow phones: the four step pills must fit side by side. */
+@media (max-width: 360px) {
+  .howto-pill { padding-inline: 0.6rem; font-size: 13px; }
+}
+/* Very short phones (under ~600px tall): give the chat card more of the screen. */
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) {
+
+  .showcase-pinned h3 { font-size: 1.125rem; }
+  .showcase-pinned h3 + p { font-size: 0.8125rem; line-height: 1.4; }
+  .howto-pinned h2 { font-size: 1.25rem; }
+  .howto-pinned .howto-stepbody { font-size: 0.8125rem; line-height: 1.4; }
+}
+@media (max-width: 399px) {
+  .hero-ctas > * {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    font-size: 0.9375rem;
+  }
+}
+/* Very narrow phones (down to 250px): tighter top spacing and one-line eyebrow so the phone head still shows. */
+@media (max-width: 359px) {
+  .hero-grid { padding-top: 1rem; }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 0; }
+  [data-testid="hero-info"] { font-size: 11px; }
+}
+
+/* Large screens (1080p and up): scale rem-based type and spacing so the page does not look tiny. */
+@media (min-width: 1800px) {
+  html { font-size: 112.5%; }
+}
+@media (min-width: 2400px) {
+  html { font-size: 125%; }
+}
+/* Tall portrait monitors get the same treatment by height. */
+@media (min-width: 1000px) and (min-height: 1500px) and (max-aspect-ratio: 1/1) {
+  html { font-size: 112.5%; }
+}
+@media (min-width: 1400px) and (min-height: 2200px) and (max-aspect-ratio: 1/1) {
+  html { font-size: 125%; }
+}
+
+/* Footer mascot eyelids: closed lids are flat, a blink closes and reopens them from the top. */
+.mascot-lid,
+.mascot-blink {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot-blink {
+    animation: mascot-blink 0.22s ease-in-out;
+  }
+}
+@keyframes mascot-blink {
+  0%, 100% { transform: scaleY(0); }
+  50% { transform: scaleY(1); }
+}
+
+/* Hero phone in 3D (Phone3D): perspective on the stage, depth kept through the float and tilt layers. */
+.phone-stage {
+  perspective: 1100px;
+  touch-action: pan-y;
+  --float-y: -10px;
+}
+@media (max-width: 480px) {
+  .phone-stage {
+    perspective: 900px;
+    --float-y: -6px;
+  }
+}
+.phone-float,
+.phone-tilt {
+  transform-style: preserve-3d;
+}
+.phone-shadow {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -22px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone-float {
+    animation: phone-float 7s ease-in-out infinite;
+  }
+  .phone-shadow {
+    animation: phone-shadow 7s ease-in-out infinite;
+  }
+  .phone-float[data-paused="true"],
+  .phone-shadow[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+@keyframes phone-float {
+  0%, 100% { transform: translateY(0) rotateX(3deg) rotateY(-6deg); }
+  50% { transform: translateY(var(--float-y)) rotateX(-1deg) rotateY(5deg); }
+}
+@keyframes phone-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.86); opacity: 0.7; }
+}
+
+/* Hero decoration (aura, phone) waits until after load; see useDecorReady in Hero.tsx. */
+.hero-decor[data-on="false"] {
+  visibility: hidden;
+  opacity: 0;
+}
+.hero-decor[data-on="true"] {
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+/* The heavy sections below the hero skip style, layout and paint until they near the screen; this was most of the
+   first-load layout work on phones. The sizes are first guesses close to each section's real height, so jumping
+   far down the page lands about right; `auto` keeps the real height once a section has been rendered. Pinned
+   Showcase and HowTo set their own height inline, so their guess only applies to the stacked layouts. The short
+   sections (stats, bot status, FAQ) are cheap to lay out and are left alone. */
+#fitur,
+#cara-pakai,
+#testimoni,
+#traktir,
+body footer {
+  content-visibility: auto;
+}
+#fitur,
+#cara-pakai {
+  contain-intrinsic-size: auto 2400px;
+}
+#testimoni {
+  contain-intrinsic-size: auto calc(100svh - 4rem);
+}
+#traktir {
+  contain-intrinsic-size: auto 260svh;
+}
+body footer {
+  contain-intrinsic-size: auto 800px;
 }
