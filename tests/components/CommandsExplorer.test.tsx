@@ -49,13 +49,39 @@ describe('CommandsExplorer', () => {
     expect(screen.getByText('Command tidak ditemukan')).toBeInTheDocument()
   })
 
-  it('reads filters from the URL after mount and ignores invalid ones', async () => {
+  it('ignores invalid URL filters and lists every command', async () => {
+    window.history.replaceState(null, '', '/commands/?kategori=xyz&tempat=abc')
+    render(<CommandsExplorer initial={getSnapshot()} />)
+    await waitFor(() => expect(getCommands).toHaveBeenCalled())
+    await Promise.resolve()
+    expect(document.querySelectorAll('[data-command]')).toHaveLength(5)
+    const pressed = screen.getAllByRole('button', { pressed: true }).map((b) => b.textContent)
+    expect(pressed).toEqual(['Semua kategori', 'Semua tempat'])
+  })
+
+  it('applies a valid kategori deep link after mount', async () => {
     window.history.replaceState(null, '', '/commands/?kategori=sticker')
     render(<CommandsExplorer initial={getSnapshot()} />)
-    await waitFor(() => expect(screen.getAllByRole('listitem').filter((li) => li.dataset.command)).toHaveLength(1))
-    window.history.replaceState(null, '', '/commands/?kategori=xyz&tempat=abc')
-    cleanupAndRender()
-    expect(screen.getAllByRole('listitem').filter((li) => li.dataset.command)).toHaveLength(5)
+    await waitFor(() => expect(document.querySelectorAll('[data-command]')).toHaveLength(1))
+    expect(document.querySelector('[data-command=".sticker"]')).not.toBeNull()
+  })
+
+  it('applies a valid tempat deep link after mount', async () => {
+    window.history.replaceState(null, '', '/commands/?tempat=group')
+    const data = getSnapshot()
+    const only = { ...data, commands: data.commands.map((c, i) => ({ ...c, scope: i === 0 ? (['group'] as ('group')[]) : (['private'] as ('private')[]) })) }
+    render(<CommandsExplorer initial={only} />)
+    await waitFor(() => expect(document.querySelectorAll('[data-command]')).toHaveLength(1))
+    expect(screen.getByRole('button', { name: 'Grup', pressed: true })).toBeInTheDocument()
+  })
+
+  it('shows the baru badge only for new commands', () => {
+    const data = getSnapshot()
+    const d = { ...data, commands: data.commands.map((c, i) => ({ ...c, is_new: i === 0 })) }
+    render(<CommandsExplorer initial={d} />)
+    expect(screen.getAllByText('baru')).toHaveLength(1)
+    const first = document.querySelector(`[data-command="${d.commands[0].name}"]`) as HTMLElement
+    expect(within(first).getByText('baru')).toBeInTheDocument()
   })
 
   it('expands a card with platforms, options and limits', async () => {
@@ -109,8 +135,3 @@ describe('CommandsExplorer', () => {
     expect(document.querySelectorAll('[data-command]')).toHaveLength(5)
   })
 })
-
-function cleanupAndRender() {
-  document.body.innerHTML = ''
-  render(<CommandsExplorer initial={getSnapshot()} />)
-}

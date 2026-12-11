@@ -38,6 +38,9 @@ export function CommandCard({ c, highlight }: { c: Command; highlight: boolean }
       >
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="break-all font-mono text-lg font-medium">{c.name}</span>
+          {c.is_new ? (
+            <span className="rounded-md border border-green-text px-2 py-0.5 text-xs font-medium text-green-text">baru</span>
+          ) : null}
           {c.aliases.length > 0 ? (
             <span className="font-mono text-sm text-muted">alias {c.aliases.join(', ')}</span>
           ) : null}
