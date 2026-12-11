@@ -1,0 +1,51 @@
+name: Deploy Preview
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  preview:
+    name: Build and Deploy Preview
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create .env from GitHub Variables
+        env:
+          VARS_JSON: ${{ toJSON(vars) }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+          PREVIEW_SITE_URL: ${{ vars.PREVIEW_SITE_URL }}
+        run: |
+          echo "$VARS_JSON" | jq -r 'to_entries[] | select(.key != "NEXT_PUBLIC_SITE_ENV" and .key != "NEXT_PUBLIC_SITE_URL") | "\(.key)=\(.value)"' > .env
+          echo "$SECRETS_JSON" | jq -r 'to_entries[] | select(.key | startswith("NEXT_PUBLIC_")) | select(.key != "NEXT_PUBLIC_SITE_ENV" and .key != "NEXT_PUBLIC_SITE_URL") | "\(.key)=\(.value)"' >> .env
+          echo "NEXT_PUBLIC_SITE_ENV=preview" >> .env
+          echo "NEXT_PUBLIC_SITE_URL=$PREVIEW_SITE_URL" >> .env
+
+      - name: Build static export
+        run: npm run build
+
+      - name: Assert preview output
+        run: |
+          grep -q "Disallow: /" out/robots.txt || { echo "robots.txt does not disallow all"; exit 1; }
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }} --branch=dev

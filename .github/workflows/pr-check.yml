@@ -1,5 +1,8 @@
 name: PR Check
 
+permissions:
+  contents: read
+
 on:
   pull_request:
     branches:
@@ -10,6 +13,9 @@ jobs:
   lint-and-test:
     name: PR Validation
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_URL: https://bot.suikastd.dev
+      NEXT_PUBLIC_SITE_ENV: preview
 
     steps:
       - name: Checkout code
@@ -25,8 +31,12 @@ jobs:
 
       - name: Run linter
         run: npm run lint
-        continue-on-error: true
 
-      - name: Run tests (Placeholder)
-        run: |
-          echo "No unit tests configured yet. Placeholder step passed."
+      - name: Run type check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build static export
+        run: npm run build
