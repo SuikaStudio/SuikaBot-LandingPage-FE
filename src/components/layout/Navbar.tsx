@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ChatCta } from '@/components/cta/ChatCta'
 import { logo } from '@/lib/brand'
+import { ThemeToggle } from './ThemeToggle'
 
 const navLinks = [
   { href: '/commands/', label: 'Commands' },
@@ -30,15 +31,23 @@ export function Navbar() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95">
       <nav aria-label="Utama" className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:px-6">
-        <Link href="/" aria-label="SuikaBot, beranda" className="mr-auto inline-flex min-h-11 items-center">
+        <Link href="/" aria-label="SuikaBot, beranda" className="mr-auto inline-flex min-h-11 shrink-0 items-center">
           <Image
             src={logo.horizontal.src}
             width={logo.horizontal.width}
             height={logo.horizontal.height}
             alt="SuikaBot"
-            className="h-8 w-auto"
+            className="h-8 w-auto dark:hidden"
+          />
+          <Image
+            src={logo.horizontalDark.src}
+            width={logo.horizontalDark.width}
+            height={logo.horizontalDark.height}
+            alt="SuikaBot"
+            className="hidden h-8 w-auto dark:block"
+            // Dark is the default theme, so only this copy is preloaded; the hidden light copy loads when it is shown.
             priority
           />
         </Link>
@@ -51,7 +60,13 @@ export function Navbar() {
             </li>
           ))}
         </ul>
-        <ChatCta location="navbar" variant="pill" />
+        <div className="hidden md:block">
+          <ThemeToggle />
+        </div>
+        {/* Below 360px the logo, this button and the menu toggle no longer fit one row, so it moves into the menu. */}
+        <div className="hidden min-[360px]:block">
+          <ChatCta location="navbar" variant="pill" />
+        </div>
         <button
           ref={toggleRef}
           type="button"
@@ -75,6 +90,12 @@ export function Navbar() {
               </Link>
             </li>
           ))}
+          <li className="mt-2 min-[360px]:hidden">
+            <ChatCta location="navbar" variant="pill" />
+          </li>
+          <li className="mt-2 border-t border-line pt-3">
+            <ThemeToggle withLabel />
+          </li>
         </ul>
       ) : null}
     </header>

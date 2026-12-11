@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -30,6 +30,22 @@ describe('Navbar', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await user.keyboard('{Escape}')
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+  it('puts the theme toggle in the navbar and inside the mobile menu', async () => {
+    const user = userEvent.setup()
+    document.documentElement.dataset.theme = 'dark'
+    render(<Navbar />)
+    expect(screen.getAllByRole('button', { name: 'Ganti ke mode terang' })).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: /menu/i }))
+    const menu = document.getElementById('mobile-menu')!
+    expect(within(menu).getByRole('button', { name: 'Ganti ke mode terang' })).toBeInTheDocument()
+    delete document.documentElement.dataset.theme
+  })
+  it('leaves GitHub to the footer, not the navbar or its menu', async () => {
+    const user = userEvent.setup()
+    render(<Navbar />)
+    await user.click(screen.getByRole('button', { name: /menu/i }))
+    expect(screen.queryByRole('link', { name: /github/i })).not.toBeInTheDocument()
   })
   it('never links to /brand or /sb', () => {
     const { container } = render(<Navbar />)
