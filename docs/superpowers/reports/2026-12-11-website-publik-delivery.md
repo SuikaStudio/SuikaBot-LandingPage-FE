@@ -125,7 +125,7 @@ Spec bagian 8:
 
 Item CI untuk pemilik:
 
-- Buat GitHub environment `preview` dengan variable `PREVIEW_SITE_URL`, dan sediakan secret Cloudflare untuk environment itu.
+- Buat GitHub environment `staging` dengan variable `PREVIEW_SITE_URL`, dan sediakan secret Cloudflare untuk environment itu.
 - Cron `rebuild-data` berjalan dari default branch, jadi file workflow harus ada di default branch, dan aturan branch pada environment (mis. `production`) harus mengizinkannya.
 - Setelah deploy pertama, pastikan gambar OG disajikan sebagai `image/png` (file tanpa ekstensi, diatur lewat `public/_headers`).
 - Cek pratinjau link WhatsApp di URL preview untuk `/`, `/commands`, `/status`.

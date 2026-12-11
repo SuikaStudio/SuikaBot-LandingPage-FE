@@ -12,7 +12,7 @@ jobs:
   preview:
     name: Build and Deploy Preview
     runs-on: ubuntu-latest
-    environment: preview
+    environment: staging
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
