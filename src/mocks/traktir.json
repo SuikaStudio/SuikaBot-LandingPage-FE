@@ -1,0 +1,42 @@
+{
+  "data": {
+    "updated_at": "2026-01-01T00:00:00Z",
+    "items": [
+      {
+        "rank": 1,
+        "name": "Contoh Pengguna",
+        "total_amount": 50000,
+        "count": 2,
+        "avatar_url": "https://placehold.co/96x96/26344a/eef0e4/png?text=Foto+1"
+      },
+      {
+        "rank": 2,
+        "name": "Contoh Pengguna Dua",
+        "total_amount": 20000,
+        "count": 1,
+        "avatar_url": "https://placehold.co/96x96/26344a/eef0e4/png?text=Foto+2"
+      },
+      {
+        "rank": 3,
+        "name": "Contoh Pengguna Tiga",
+        "total_amount": 15000,
+        "count": 1,
+        "avatar_url": "https://placehold.co/96x96/26344a/eef0e4/png?text=Foto+3"
+      },
+      {
+        "rank": 4,
+        "name": "Contoh Pengguna Empat",
+        "total_amount": 10000,
+        "count": 1,
+        "avatar_url": "https://placehold.co/96x96/26344a/eef0e4/png?text=Foto+4"
+      },
+      {
+        "rank": 5,
+        "name": "Contoh Pengguna Lima",
+        "total_amount": 5000,
+        "count": 1,
+        "avatar_url": null
+      }
+    ]
+  }
+}
