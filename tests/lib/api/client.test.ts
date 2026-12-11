@@ -8,6 +8,7 @@ const res = (status: number, body: unknown = {}) =>
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.test')
   vi.stubEnv('NODE_ENV', 'production')
+  vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'production')
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -46,6 +47,19 @@ describe('client', () => {
     const f = vi.fn()
     vi.stubGlobal('fetch', f)
     await expect(getBots()).rejects.toBeInstanceOf(ApiError)
+    expect(f).not.toHaveBeenCalled()
+  })
+  it('getBots with no apiUrl on a staging build uses mock', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'preview')
+    expect((await getBots()).list.length).toBeGreaterThan(0)
+  })
+  it('getTestimonials with no apiUrl on a staging build uses mock', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'preview')
+    const f = vi.fn()
+    vi.stubGlobal('fetch', f)
+    expect((await getTestimonials())[0].name).toContain('Contoh')
     expect(f).not.toHaveBeenCalled()
   })
   it('getBots with no apiUrl in dev uses mock', async () => {

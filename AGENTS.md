@@ -22,8 +22,8 @@ Run lint, typecheck and tests before calling work done. `next dev` may generate 
 
 - Pages and metadata in `src/app/`, components by area in `src/components/`, API client and parsers in `src/lib/api/`.
 - Every API response goes through a parser in `src/lib/api/parse.ts`; every data section shows honest loading, empty and error states.
-- Mocks are only for `next dev`; production builds must never ship mock data (CI checks for it).
-- Read env through `src/lib/config.ts`, not `process.env` directly.
+- Mocks stand in for the API in `next dev` and staging builds while `NEXT_PUBLIC_API_URL` is empty; production builds must never ship mock data (CI checks for it).
+- Read env through `src/lib/config.ts`, not `process.env` directly. The one exception is the literal checks in `src/lib/api/client.ts`, which let the bundler drop mocks from production.
 - Page metadata uses `openGraphFor(path)` from `src/lib/seo.ts`, so og:url, siteName and locale stay consistent.
 - Keep sections below the hero light: they hydrate through `Deferred` and skip rendering via `content-visibility`.
 - Fonts are trimmed Geist files in `src/app/fonts/`; regenerate with `scripts/subset-fonts.py` instead of importing from the `geist` package.
