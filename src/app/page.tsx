@@ -1,3 +1,5 @@
+import { Hero } from '@/components/hero/Hero'
+
 export default function Home() {
-  return <h1>SuikaBot</h1>;
+  return <Hero />
 }

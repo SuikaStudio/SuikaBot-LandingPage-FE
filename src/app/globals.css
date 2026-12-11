@@ -50,3 +50,104 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero background: three blurred blobs (transform only) plus an SVG grain layer. */
+.aura-fade {
+  position: absolute;
+  inset: -20%;
+  filter: blur(38px) saturate(1.1);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+}
+@media (min-width: 768px) {
+  .aura-fade {
+    mask-image: linear-gradient(to right, transparent 10%, #000 60%);
+  }
+}
+.aura-blob {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.aura-r1 {
+  width: 70%;
+  height: 34%;
+  left: 20%;
+  top: 18%;
+  opacity: 0.4;
+  background: radial-gradient(closest-side, #a7c957, transparent);
+  transform: rotate(-24deg);
+  animation-name: aura-drift1;
+  animation-duration: 18s;
+}
+.aura-r2 {
+  width: 55%;
+  height: 26%;
+  left: 42%;
+  top: 44%;
+  opacity: 0.28;
+  background: radial-gradient(closest-side, #6a994e, transparent);
+  transform: rotate(-30deg);
+  animation-name: aura-drift2;
+  animation-duration: 22s;
+}
+.aura-r3 {
+  width: 22%;
+  height: 16%;
+  left: 70%;
+  top: 24%;
+  opacity: 0.35;
+  background: radial-gradient(closest-side, #f4978e, transparent);
+  animation-name: aura-drift3;
+  animation-duration: 26s;
+}
+@keyframes aura-drift1 {
+  to { transform: rotate(-14deg) translate(8%, 6%) scale(1.08); }
+}
+@keyframes aura-drift2 {
+  to { transform: rotate(-40deg) translate(-10%, -4%) scale(1.12); }
+}
+@keyframes aura-drift3 {
+  to { transform: translate(-30%, 30%) scale(0.9); }
+}
+.aura-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .14 0 0 0 0 .06 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.aura[data-paused="true"] .aura-blob,
+.chat-sim[data-paused="true"] * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-blob {
+    animation: none;
+  }
+}
+
+.hero-mark {
+  background: linear-gradient(transparent 62%, var(--color-lime) 62%);
+}
+
+.chat-bubble {
+  animation: chat-in 0.3s ease both;
+}
+.chat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8a9080;
+  animation: chat-blink 1s infinite;
+}
+.chat-dot:nth-child(2) { animation-delay: 0.15s; }
+.chat-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes chat-blink {
+  50% { opacity: 0.25; }
+}
