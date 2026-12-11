@@ -159,7 +159,7 @@ function Bubble({ step, tail, still }: { step: ChatStep; tail: boolean; still: b
     >
       {step.quote && (
         <span className="mb-1 block rounded border-l-4 border-green-text bg-text/5 px-2 py-1 text-[12px]">
-          <b className="block font-medium text-green-text">Kamu</b>
+          <b className="block font-medium text-wa-quote">Kamu</b>
           {step.quote}
         </span>
       )}

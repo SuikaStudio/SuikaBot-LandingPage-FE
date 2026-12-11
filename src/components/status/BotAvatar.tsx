@@ -21,7 +21,7 @@ export function BotAvatar({ state, size = 'md' }: { state: BotState; size?: 'md'
         width={img.width}
         height={img.height}
         alt=""
-        className={`w-[72%] ${up ? '' : 'opacity-60 grayscale'}`}
+        className={`w-[72%] object-contain ${up ? '' : 'opacity-60 grayscale'}`}
       />
       {state === 'online' ? (
         <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-surface">

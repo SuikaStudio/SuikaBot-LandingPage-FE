@@ -41,6 +41,8 @@
   --color-wa-in: #ffffff;
   --color-wa-out: #d9fdd3;
   --color-wa-meta: #5f6358;
+  /* Sender name inside a quoted reply, which sits on an outgoing bubble. */
+  --color-wa-quote: #3f5d2e;
   --color-wa-link: #2f7bbd;
   --color-wa-wave: #8a9080;
   --color-wa-accent: #3f5d2e;
@@ -64,7 +66,9 @@
   --color-wa-line: #2a3942;
   --color-wa-in: #202c33;
   --color-wa-out: #005c4b;
-  --color-wa-meta: #8fa3ad;
+  /* Lighter than WhatsApp's own grey so times stay readable (4.5:1) on the green outgoing bubble. */
+  --color-wa-meta: #bccbd1;
+  --color-wa-quote: #c2df7e;
   --color-wa-link: #53bdeb;
   --color-wa-wave: #8696a0;
   --color-wa-accent: #00a884;
@@ -158,6 +162,12 @@
   animation-name: aura-drift3;
   animation-duration: 26s;
 }
+/* Touch screens get the same light, standing still (see the phone float below for why). */
+@media (hover: none), (pointer: coarse) {
+  .aura-blob {
+    animation: none;
+  }
+}
 :root[data-theme="dark"] .aura-r1 { opacity: 0.22; }
 :root[data-theme="dark"] .aura-r2 { opacity: 0.2; }
 :root[data-theme="dark"] .aura-r3 { opacity: 0.14; }
@@ -248,6 +258,39 @@
 }
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+}
+
+/* Scroll hint in the pinned sections: a mouse wheel on mouse screens, a hand swiping up on touch screens.
+   Plays three times per step, then rests. */
+.scroll-hint-icon .hint-swipe { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .scroll-hint-icon .hint-mouse { display: none; }
+  .scroll-hint-icon .hint-swipe { display: block; }
+}
+.hint-arrow { opacity: 0.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .hint-wheel { animation: hint-wheel 1.2s 0.3s ease-in-out 3; }
+  /* The finger slides up the screen, lifts off and comes back; the arrow lights up while it moves. */
+  .hint-hand { animation: hint-hand 1.4s 0.3s cubic-bezier(0.4, 0, 0.2, 1) 3; }
+  .hint-arrow { animation: hint-arrow 1.4s 0.3s ease-out 3; }
+}
+@keyframes hint-wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  60% { transform: translateY(6px); opacity: 0; }
+  61% { transform: translateY(0); opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes hint-hand {
+  0%, 10% { transform: translate(0, 0); opacity: 1; }
+  55% { transform: translate(-24px, -130px); opacity: 1; }
+  70% { transform: translate(-24px, -130px); opacity: 0; }
+  85% { transform: translate(0, 0); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes hint-arrow {
+  0%, 15% { opacity: 0.45; transform: translateY(0); }
+  55% { opacity: 1; transform: translateY(-60px); }
+  100% { opacity: 0.45; transform: translateY(0); }
 }
 
 /* "Cara pakai" card stack. Depth offsets come from --tx/--ty/--sc set per card. */
@@ -629,7 +672,9 @@
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent);
   pointer-events: none;
 }
-@media (prefers-reduced-motion: no-preference) {
+/* Only mouse screens float the phone. On touch screens any endless animation makes the browser redo style and paint
+   work on every frame, which a mid-range phone feels as lag; the chat keeps the hero alive there. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .phone-float {
     animation: phone-float 7s ease-in-out infinite;
   }

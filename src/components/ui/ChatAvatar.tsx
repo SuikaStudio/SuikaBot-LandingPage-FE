@@ -7,7 +7,7 @@ import { logo } from '@/lib/brand'
 export function BotChatAvatar({ className = 'size-8' }: { className?: string }) {
   return (
     <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-lime ${className}`}>
-      <Image src={logo.logogramCalm.src} width={logo.logogramCalm.width} height={logo.logogramCalm.height} alt="" draggable={false} className="w-[74%]" />
+      <Image src={logo.logogramCalm.src} width={logo.logogramCalm.width} height={logo.logogramCalm.height} alt="" draggable={false} className="w-[74%] object-contain" />
     </span>
   )
 }

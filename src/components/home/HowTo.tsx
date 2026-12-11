@@ -6,6 +6,7 @@ import { ChatCta } from '@/components/cta/ChatCta'
 import { menuText } from '@/components/hero/chatScript'
 import { BIG_QUERY, BigFit, FitBox, GROW_MAX_SCALE, GROW_QUERY, WIDE_QUERY } from '@/components/ui/FitBox'
 import { Reveal } from '@/components/ui/Reveal'
+import { ScrollHint } from '@/components/ui/ScrollHint'
 import { BotChatAvatar, PersonAvatar } from '@/components/ui/ChatAvatar'
 import { logo } from '@/lib/brand'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
@@ -98,7 +99,7 @@ export const steps: Step[] = [
         </div>
         <div className="max-w-[85%] self-end rounded-lg bg-wa-out px-1.5 pb-1 pt-1.5 text-[13px] leading-snug shadow-[0_1px_0_rgba(0,0,0,0.08)]">
           <span className="block truncate rounded border-l-4 border-green-text bg-text/5 px-2 py-0.5 text-[11px]">
-            <b className="block font-medium text-green-text">Suikahabat</b>
+            <b className="block font-medium text-wa-quote">Suikahabat</b>
             mabar jam 8 ya
           </span>
           <span className="block px-1 pt-1 font-mono text-[12px]">.s</span>
@@ -127,7 +128,7 @@ export const steps: Step[] = [
       <div aria-hidden="true" className="howto-chat chat-wall flex flex-col justify-end gap-1.5 overflow-hidden px-3 py-3">
         <div className="flex items-center gap-2 self-center rounded-full bg-wa-in px-2.5 py-1 shadow-[0_1px_0_rgba(0,0,0,0.08)]">
           <span className="grid size-5 place-items-center overflow-hidden rounded-full bg-lime">
-            <Image src={logo.logogramCalm.src} width={logo.logogramCalm.width} height={logo.logogramCalm.height} alt="" className="h-4 w-auto" />
+            <Image src={logo.logogramCalm.src} width={logo.logogramCalm.width} height={logo.logogramCalm.height} alt="" className="h-4 w-auto object-contain" />
           </span>
           <span className="text-[11px] font-medium">SuikaBot · Channel</span>
         </div>
@@ -407,6 +408,9 @@ function PinnedHowTo() {
               ))}
             </div>
           </div>
+          <ScrollHint step={turn.active} last={turn.active === steps.length - 1} className="mt-2 shrink-0 justify-center">
+            Scroll untuk langkah berikutnya
+          </ScrollHint>
         </div>
         </BigFit>
       </div>

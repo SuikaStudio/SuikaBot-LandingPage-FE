@@ -17,9 +17,12 @@ describe('Navbar', () => {
     expect(screen.getAllByRole('link', { name: 'Commands' })[0]).toHaveAttribute('href', '/commands/')
     expect(screen.getAllByRole('link', { name: 'Status' })[0]).toHaveAttribute('href', '/status/')
   })
-  it('has a Chat SuikaBot button', () => {
+  it('links to the WhatsApp channel in a new tab instead of opening a chat', () => {
     render(<Navbar />)
-    expect(screen.getAllByRole('button', { name: 'Chat SuikaBot' }).length).toBeGreaterThan(0)
+    const channel = screen.getAllByRole('link', { name: /Channel WA/ })[0]
+    expect(channel).toHaveAttribute('href', 'https://www.whatsapp.com/channel/0029VaNiu6g3bbV7077Sb429')
+    expect(channel).toHaveAttribute('target', '_blank')
+    expect(screen.queryByRole('button', { name: 'Chat SuikaBot' })).toBeNull()
   })
   it('toggles the mobile menu and closes it with Escape', async () => {
     const user = userEvent.setup()

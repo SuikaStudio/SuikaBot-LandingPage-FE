@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChatCta } from '@/components/cta/ChatCta'
 import { BigFit } from '@/components/ui/FitBox'
 import { getBots, getIdentities } from '@/lib/api/client'
@@ -56,15 +56,35 @@ function useDecorReady() {
   return ready
 }
 
+/**
+ * Whether the hero is on screen. While any animation runs, phones redo style and paint work on every frame, so the
+ * hero's motion stops once it is scrolled away and picks up again when it comes back.
+ */
+function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver((entries) => setOnScreen(entries.some((e) => e.isIntersecting)))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref])
+  return onScreen
+}
+
 export function Hero() {
   const [paused, setPaused] = useState(false)
   const decor = useDecorReady()
+  const ref = useRef<HTMLElement>(null)
+  const onScreen = useOnScreen(ref)
+  // The visitor's pause, plus the moments when nobody can see the motion anyway.
+  const still = paused || !decor || !onScreen
 
   return (
     // Large desktops: the hero takes the first screen and its content scales up to fill it.
-    <section className="relative isolate overflow-hidden big:h-[calc(100svh-4rem)]">
+    <section ref={ref} className="relative isolate overflow-hidden big:h-[calc(100svh-4rem)]">
       <div className="hero-decor" data-on={decor}>
-        <AnimatedBackground paused={paused} />
+        <AnimatedBackground paused={paused || !onScreen} />
       </div>
       <BigFit>
       <div className="hero-grid mx-auto grid max-w-6xl items-center md:max-w-2xl wide:max-w-6xl gap-6 px-4 pb-14 pt-6 sm:gap-10 sm:px-6 sm:pt-10 md:gap-12 md:pb-20 md:pt-16 wide:grid-cols-[1.1fr_1fr] wide:gap-9">
@@ -93,7 +113,7 @@ export function Hero() {
         <div className="hero-decor" data-on={decor}>
           <div data-testid="chat-simulation" data-paused={paused}>
             {/* The conversation starts once the phone is visible, so nobody misses its first messages. */}
-            <ChatSimulation script={chatScript} paused={paused || !decor} />
+            <ChatSimulation script={chatScript} paused={still} />
           </div>
           <div className="mx-auto mt-1 flex max-w-[300px] justify-end md:max-w-[340px] wide:mr-0 wide:max-w-[300px]">
             <button

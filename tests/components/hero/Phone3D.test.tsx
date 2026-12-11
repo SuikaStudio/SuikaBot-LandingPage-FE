@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 import { Phone3D } from '@/components/hero/Phone3D'
 
 function drag(dx: number, dy: number) {
@@ -24,6 +25,26 @@ describe('Phone3D', () => {
     fireEvent.pointerDown(stage, { clientX: 100, clientY: 100, pointerType: 'touch', pointerId: 2 })
     fireEvent.pointerMove(stage, { clientX: 120, clientY: 300, pointerType: 'touch', pointerId: 2 })
     expect(screen.getByTestId('phone-tilt').style.transform).toBe('rotateX(0deg) rotateY(7deg)')
+  })
+  it('draws the depth layers on a touch screen only from a drag until the phone has settled', () => {
+    vi.useFakeTimers()
+    const touch = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList,
+    )
+    try {
+      const { container } = render(<Phone3D paused={false} reduced={false}>phone</Phone3D>)
+      const layers = () => container.querySelectorAll('[style*="translateZ(-"]').length
+      expect(layers()).toBe(0)
+      const stage = drag(100, 0)
+      expect(layers()).toBe(8)
+      fireEvent.pointerUp(stage, { pointerId: 1 })
+      expect(layers()).toBe(8)
+      act(() => vi.advanceTimersByTime(900))
+      expect(layers()).toBe(0)
+    } finally {
+      touch.mockRestore()
+      vi.useRealTimers()
+    }
   })
   it('stays still under reduced motion', () => {
     render(<Phone3D paused={false} reduced>phone</Phone3D>)
