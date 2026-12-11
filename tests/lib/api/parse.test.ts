@@ -15,6 +15,14 @@ describe('parseBots', () => {
     expect(r.version).toBe('1.2.3')
     expect(r.list).toHaveLength(2)
   })
+  it('matches a device-suffixed active id to a plain list id', () => {
+    const r = parseBots({ data: { suikaBotList: [bot('1'), bot('628123456789')], suikaActive: { version: '1.0.0', bot_id: '628123456789:12@s.whatsapp.net' } } })
+    expect(r.active?.bot_id).toBe('628123456789')
+  })
+  it('does not match when the active id has no digits', () => {
+    const r = parseBots({ data: { suikaBotList: [bot('abc')], suikaActive: { version: '1.0.0', bot_id: 'abc' } } })
+    expect(r.active).toBeNull()
+  })
   it('active null when suikaActive has no bot_id, version kept', () => {
     const r = parseBots({ data: { suikaBotList: [bot('1')], suikaActive: { version: '1.0.0' } } })
     expect(r.active).toBeNull()

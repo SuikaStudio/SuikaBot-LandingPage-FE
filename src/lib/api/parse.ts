@@ -1,3 +1,4 @@
+import { toWaNumber } from '@/lib/bots'
 import { ApiError } from './http'
 import type {
   Bot, BotList, Command, CommandCategory, CommandMode, CommandOption, CommandsData,
@@ -47,7 +48,8 @@ export function parseBots(json: unknown): BotList {
   const act = isObj(data.suikaActive) ? data.suikaActive : null
   const version = act ? strOrNull(act.version) : null
   const activeId = act ? (typeof act.bot_id === 'number' ? String(act.bot_id) : str(act.bot_id)) : null
-  const active = activeId ? (list.find((b) => b.bot_id === activeId) ?? null) : null
+  const activeDigits = activeId ? toWaNumber(activeId) : ''
+  const active = activeDigits ? (list.find((b) => toWaNumber(b.bot_id) === activeDigits) ?? null) : null
   return { list, active, version }
 }
 
