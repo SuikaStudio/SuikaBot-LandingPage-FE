@@ -33,7 +33,7 @@ cp .env.example .env
 npm run dev          # http://localhost:3000
 ```
 
-Tanpa `NEXT_PUBLIC_API_URL`, mode dev memakai data contoh dari `src/mocks/`. Build production tidak pernah memakai mock; section yang butuh data akan menampilkan state error.
+Tanpa `NEXT_PUBLIC_API_URL`, mode dev dan build staging (`NEXT_PUBLIC_SITE_ENV` selain `production`) memakai data contoh dari `src/mocks/`. Build production tidak pernah memakai mock; tanpa API, section yang butuh data menampilkan state error.
 
 | Perintah | Fungsi |
 |---|---|
