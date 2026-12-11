@@ -14,7 +14,7 @@ export const config = {
     return v ? v.replace(/\/+$/, '') : null
   },
   get siteEnv(): 'production' | 'preview' {
-    return process.env.NEXT_PUBLIC_SITE_ENV === 'preview' ? 'preview' : 'production'
+    return process.env.NEXT_PUBLIC_SITE_ENV === 'production' ? 'production' : 'preview'
   },
   get cfBeacon(): string | null {
     return clean(process.env.NEXT_PUBLIC_CF_BEACON_TOKEN)
