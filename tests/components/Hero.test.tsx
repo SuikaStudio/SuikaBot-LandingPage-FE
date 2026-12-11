@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot, BotList, Identities } from '@/lib/api/types'
@@ -47,6 +47,15 @@ describe('Hero', () => {
     expect(
       screen.getByText('Simpan nomornya, ketik perintah, bot langsung membalas. Bisa di chat pribadi maupun grup.'),
     ).toBeInTheDocument()
+  })
+
+  it('keeps the aura and phone out of the first frame, then fades them in after load', async () => {
+    render(<Hero />)
+    const decor = () => [screen.getByTestId('aura').parentElement!, screen.getByTestId('chat-simulation').parentElement!]
+    for (const el of decor()) expect(el).toHaveAttribute('data-on', 'false')
+    await waitFor(() => {
+      for (const el of decor()) expect(el).toHaveAttribute('data-on', 'true')
+    })
   })
 
   it('toggles pause and forwards it to background and chat', async () => {
