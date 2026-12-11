@@ -6,5 +6,10 @@ export const size = ogSize
 export const contentType = ogContentType
 
 export default function Image() {
-  return renderOg('Daftar Command SuikaBot')
+  return renderOg({
+    eyebrow: 'Commands',
+    lines: [{ text: 'Daftar command' }, { text: 'SuikaBot', mark: true }],
+    sub: 'Stiker, downloader, dan lainnya, lengkap dengan cara pakai.',
+    visual: 'mascot',
+  })
 }

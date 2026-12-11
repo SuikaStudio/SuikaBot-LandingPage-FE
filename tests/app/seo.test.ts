@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import robots, { robotsFor } from '@/app/robots'
 import sitemap, { sitemapFor } from '@/app/sitemap'
 import { metadata as homeMetadata } from '@/app/page'
+import { metadata as commandsMetadata } from '@/app/commands/page'
+import { metadata as statusMetadata } from '@/app/status/page'
 
 describe('robotsFor', () => {
   it('disallows everything and has no sitemap on preview', () => {
@@ -66,5 +68,16 @@ describe('home metadata', () => {
   it('has a description and a canonical of /', () => {
     expect(homeMetadata.description).toMatch(/SuikaBot/)
     expect(homeMetadata.alternates?.canonical).toBe('/')
+  })
+})
+
+describe('og:url', () => {
+  it.each([
+    ['home', homeMetadata, '/'],
+    ['commands', commandsMetadata, '/commands/'],
+    ['status', statusMetadata, '/status/'],
+  ])('%s sets og:url to its canonical path and keeps the shared Open Graph fields', (_, meta, path) => {
+    expect(meta.openGraph).toMatchObject({ url: path, siteName: 'SuikaBot', locale: 'id_ID', type: 'website' })
+    expect(meta.alternates?.canonical).toBe(path)
   })
 })
