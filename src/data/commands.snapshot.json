@@ -1,0 +1,115 @@
+{
+  "data": {
+    "updated_at": "2026-12-11T00:00:00Z",
+    "categories": [
+      { "id": "bot", "name": "Bot Commands 🍉", "description": null },
+      { "id": "sticker", "name": "Sticker ✏️", "description": null },
+      { "id": "tools", "name": "Tools 🧰", "description": null }
+    ],
+    "commands": [
+      {
+        "name": "p",
+        "aliases": [],
+        "category": "bot",
+        "title": null,
+        "description": "Menyapa SuikaBot",
+        "modes": [],
+        "options": [],
+        "examples": [],
+        "limits": [],
+        "platforms": [],
+        "scope": ["private", "group"],
+        "is_new": false,
+        "is_featured": false
+      },
+      {
+        "name": "hi",
+        "aliases": [],
+        "category": "bot",
+        "title": null,
+        "description": "Menyapa SuikaBot",
+        "modes": [],
+        "options": [],
+        "examples": [],
+        "limits": [],
+        "platforms": [],
+        "scope": ["private", "group"],
+        "is_new": false,
+        "is_featured": false
+      },
+      {
+        "name": ".menu",
+        "aliases": [],
+        "category": "bot",
+        "title": null,
+        "description": "Melihat daftar perintah SuikaBot",
+        "modes": [],
+        "options": [],
+        "examples": [],
+        "limits": [],
+        "platforms": [],
+        "scope": ["private", "group"],
+        "is_new": false,
+        "is_featured": false
+      },
+      {
+        "name": ".sticker",
+        "aliases": [".s"],
+        "category": "sticker",
+        "title": "Buat & Convert Stiker",
+        "description": "Ubah foto, video, GIF, dokumen, atau teks jadi stiker, dan ubah stiker kembali jadi foto atau GIF",
+        "modes": [
+          { "title": "Buat stiker (media ke stiker)", "usage": ".s", "how": "Kirim atau reply foto, video, GIF, atau dokumen" },
+          { "title": "Stiker teks (chat ke stiker)", "usage": ".s", "how": "Reply pesan teks" },
+          { "title": "Ekstrak media (stiker ke foto/GIF)", "usage": ".s", "how": "Reply stiker" }
+        ],
+        "options": [
+          { "flag": "--nowm", "description": null },
+          { "flag": "--pack", "description": null },
+          { "flag": "--author", "description": null },
+          { "flag": "--quote", "description": null },
+          { "flag": "--brat", "description": null },
+          { "flag": "--bratnim", "description": null }
+        ],
+        "examples": [".s --brat --pack SuikaSticker --author SuikaDev"],
+        "limits": [
+          "Maksimal ukuran file 5 MB",
+          "Maksimal durasi video/GIF 7 detik",
+          "Maksimal panjang teks 12 sampai 18 kata"
+        ],
+        "platforms": [],
+        "scope": ["private", "group"],
+        "is_new": false,
+        "is_featured": true
+      },
+      {
+        "name": ".download",
+        "aliases": [".dl"],
+        "category": "tools",
+        "title": "Downloader",
+        "description": "Unduh video, audio, atau foto dari media sosial",
+        "modes": [
+          { "title": "Kirim link", "usage": ".dl <link>", "how": "Kirim perintah beserta link media" },
+          { "title": "Reply link", "usage": ".dl", "how": "Reply pesan yang berisi link" }
+        ],
+        "options": [
+          { "flag": "--audio", "description": null },
+          { "flag": "--mute", "description": null },
+          { "flag": "--doc", "description": null },
+          { "flag": "--quality <resolusi>", "description": null },
+          { "flag": "--bitrate <kbps>", "description": null }
+        ],
+        "examples": [".dl https://youtu.be/... --quality 720 --doc"],
+        "limits": ["Maksimal ukuran file 20 MB"],
+        "platforms": [
+          "bilibili", "bluesky", "dailymotion", "facebook", "instagram", "loom", "medal", "ok",
+          "pinterest", "newgrounds", "reddit", "rutube", "snapchat", "soundcloud", "streamable",
+          "tiktok", "tumblr", "twitch clips", "twitter", "vimeo", "vk", "youtube"
+        ],
+        "scope": ["private", "group"],
+        "is_new": false,
+        "is_featured": true
+      }
+    ]
+  }
+}
