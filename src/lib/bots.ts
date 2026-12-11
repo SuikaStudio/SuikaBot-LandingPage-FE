@@ -3,7 +3,7 @@ import type { Bot } from '@/lib/api/types'
 export type BotState = 'online' | 'offline' | 'banned' | 'backup'
 
 export function toWaNumber(botId: string): string {
-  return botId.replace(/\D/g, '')
+  return botId.split(/[:@]/)[0].replace(/\D/g, '')
 }
 
 export function maskPhone(botId: string): string {
@@ -24,10 +24,14 @@ export function botState(bot: Bot): BotState {
   return bot.status ? 'online' : 'offline'
 }
 
+function isUsable(b: Bot): boolean {
+  return b.status && !/banned/i.test(b.reason ?? '')
+}
+
 export function pickOnlineBot(list: Bot[], active: Bot | null): Bot | null {
-  if (active && active.status) return active
+  if (active && isUsable(active)) return active
   const candidates = list
-    .filter((b) => b.status && !/banned/i.test(b.reason ?? ''))
+    .filter(isUsable)
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
   return candidates[0] ?? null
 }

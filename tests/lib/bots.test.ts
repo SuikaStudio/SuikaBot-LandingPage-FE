@@ -27,6 +27,13 @@ describe('pickOnlineBot', () => {
     expect(pickOnlineBot([newer, banned, offline, older], active)).toBe(older)
   })
 
+  it('active online tapi Banned tidak dipilih', () => {
+    const active = make({ bot_id: '628999999999', reason: 'Banned' })
+    const ok = make({ bot_id: '628111111111', created_at: '2023-01-01T00:00:00Z' })
+    expect(pickOnlineBot([active, ok], active)).toBe(ok)
+    expect(pickOnlineBot([active], active)).toBeNull()
+  })
+
   it('fallback saat active null', () => {
     const a = make({ bot_id: '628123456789' })
     expect(pickOnlineBot([a], null)).toBe(a)
@@ -43,6 +50,12 @@ describe('toWaNumber', () => {
   it('mengambil digit saja', () => {
     expect(toWaNumber('628123456789@s.whatsapp.net')).toBe('628123456789')
     expect(toWaNumber('+62 812-3456-789')).toBe('628123456789')
+  })
+
+  it('menangani JID dengan sufiks perangkat', () => {
+    expect(toWaNumber('628123456789:12@s.whatsapp.net')).toBe('628123456789')
+    expect(maskPhone('628123456789:12@s.whatsapp.net')).toBe('62812****789')
+    expect(waLink('628123456789:12@s.whatsapp.net')).toBe('https://wa.me/628123456789')
   })
 })
 
