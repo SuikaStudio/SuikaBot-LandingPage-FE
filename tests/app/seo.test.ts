@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import robots, { robotsFor } from '@/app/robots'
 import sitemap, { sitemapFor } from '@/app/sitemap'
@@ -42,4 +44,19 @@ describe('sitemapFor', () => {
   it('has a default export', () => {
     expect(typeof sitemap).toBe('function')
   })
+})
+
+describe('public/_headers', () => {
+  const lines = readFileSync(path.join(process.cwd(), 'public', '_headers'), 'utf8').split(/\r?\n/)
+
+  it.each(['/opengraph-image', '/commands/opengraph-image', '/status/opengraph-image'])(
+    'serves %s as image/png',
+    (route) => {
+      const i = lines.indexOf(route)
+      expect(i).toBeGreaterThanOrEqual(0)
+      const block: string[] = []
+      for (let j = i + 1; j < lines.length && lines[j].startsWith('  '); j++) block.push(lines[j].trim())
+      expect(block).toContain('Content-Type: image/png')
+    },
+  )
 })
