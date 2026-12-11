@@ -91,7 +91,14 @@ export function Stats() {
       <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
         {items.map((it, i) => (
           <div key={it.label} className={i === 0 ? 'col-span-2 md:col-span-1' : ''}>
-            <dd className="font-mono text-4xl font-medium tracking-tight sm:text-5xl">{it.node}</dd>
+            {/* The version is text, not a count, and can be long (2.10.3, 0.0.0-mock): smaller so it stays on one line. */}
+            <dd
+              className={`font-mono font-medium tracking-tight ${
+                it.label === 'Versi bot' ? 'text-3xl md:whitespace-nowrap md:text-2xl lg:text-3xl xl:text-4xl' : 'text-4xl sm:text-5xl'
+              }`}
+            >
+              {it.node}
+            </dd>
             <dt className="mt-1 text-sm text-muted">{it.label}</dt>
           </div>
         ))}

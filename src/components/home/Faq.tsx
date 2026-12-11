@@ -23,8 +23,8 @@ function Answer({ text }: { text: string }) {
 
 export function Faq() {
   return (
-    <SectionShell id="faq" label="FAQ" title="Pertanyaan yang sering muncul" className="py-14 md:py-20">
-      <div className="max-w-3xl divide-y divide-line border-y border-line">
+    <SectionShell id="faq" label="FAQ" title="Pertanyaan yang sering muncul" className="py-14 md:py-20" center>
+      <div className="mx-auto max-w-3xl divide-y divide-line border-y border-line">
         {faqItems.map((item) => (
           <details key={item.q} className="group">
             <summary className="flex min-h-11 items-center justify-between gap-4 py-3 text-lg font-medium marker:content-none">
