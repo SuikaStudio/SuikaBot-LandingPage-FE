@@ -76,6 +76,13 @@ describe('parseTraktir', () => {
       { rank: 2, name: 'b', total_amount: 1, count: 1 }, { rank: 1, name: 'a', total_amount: 2, count: 1 } ] } })
     expect(r.items.map((i) => i.name)).toEqual(['a', 'b'])
   })
+  it('keeps https avatar links and drops anything else', () => {
+    const r = parseTraktir({ data: { updated_at: null, items: [
+      { rank: 1, name: 'a', total_amount: 2, avatar_url: 'https://pps.whatsapp.net/v/a.jpg' },
+      { rank: 2, name: 'b', total_amount: 1, avatar_url: 'javascript:alert(1)' },
+      { rank: 3, name: 'c', total_amount: 1 } ] } })
+    expect(r.items.map((i) => i.avatar_url)).toEqual(['https://pps.whatsapp.net/v/a.jpg', null, null])
+  })
   it('throws shape when items missing', () => {
     shapeErr(() => parseTraktir({ data: null }))
     shapeErr(() => parseTraktir({ data: {} }))

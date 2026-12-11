@@ -89,7 +89,8 @@ export function parseTraktir(json: unknown): Traktir {
     const name = strOrNull(i.name)
     const total_amount = num(i.total_amount)
     if (rank === null || !name || total_amount === null) continue
-    items.push({ rank, name, total_amount, count: num(i.count) ?? 0 })
+    const avatar = strOrNull(i.avatar_url)
+    items.push({ rank, name, total_amount, count: num(i.count) ?? 0, avatar_url: avatar && avatar.startsWith('https://') ? avatar : null })
   }
   items.sort((a, b) => a.rank - b.rank)
   return { updated_at: strOrNull(data.updated_at), items }

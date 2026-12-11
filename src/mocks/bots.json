@@ -1,7 +1,56 @@
-{ "data": {
-  "suikaBotList": [
-    { "name": "Bot Contoh Satu", "status": true, "reason": null, "bot_id": "6281200000001", "created_at": "2026-01-01T00:00:00Z", "version": "0.0.0-mock" },
-    { "name": "Bot Contoh Dua", "status": false, "reason": "Contoh alasan nonaktif", "bot_id": "6281200000002", "created_at": "2026-01-02T00:00:00Z" }
-  ],
-  "suikaActive": { "version": "0.0.0-mock", "bot_id": "6281200000001" }
-} }
+{
+  "data": {
+    "suikaBotList": [
+      {
+        "name": "Bot Contoh Satu",
+        "status": true,
+        "reason": null,
+        "bot_id": "6281200000001",
+        "created_at": "2026-01-01T00:00:00Z",
+        "version": "0.0.0-mock"
+      },
+      {
+        "name": "Bot Contoh Dua",
+        "status": true,
+        "reason": null,
+        "bot_id": "6281200000002",
+        "created_at": "2026-01-02T00:00:00Z",
+        "version": "0.0.0-mock"
+      },
+      {
+        "name": "Bot Contoh Tiga",
+        "status": true,
+        "reason": null,
+        "bot_id": "6281200000003",
+        "created_at": "2026-01-03T00:00:00Z",
+        "version": "0.0.0-mock"
+      },
+      {
+        "name": "Bot Contoh Empat",
+        "status": true,
+        "reason": "Backup",
+        "bot_id": "6281200000004",
+        "created_at": "2026-01-04T00:00:00Z",
+        "version": "0.0.0-mock"
+      },
+      {
+        "name": "Bot Contoh Lima",
+        "status": false,
+        "reason": "Contoh alasan nonaktif",
+        "bot_id": "6281200000005",
+        "created_at": "2026-01-05T00:00:00Z"
+      },
+      {
+        "name": "Bot Contoh Enam",
+        "status": false,
+        "reason": "Banned oleh WhatsApp (contoh)",
+        "bot_id": "6281200000006",
+        "created_at": "2026-01-06T00:00:00Z"
+      }
+    ],
+    "suikaActive": {
+      "version": "0.0.0-mock",
+      "bot_id": "6281200000001"
+    }
+  }
+}

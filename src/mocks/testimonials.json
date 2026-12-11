@@ -1,4 +1,172 @@
-{ "data": [
-  { "id": "mock_1", "name": "Contoh Pengguna", "label": "Pengguna grup", "message": "Teks testimoni contoh untuk development.", "created_at": "2026-01-01T00:00:00Z" },
-  { "id": "mock_2", "name": "Contoh Pengguna Dua", "label": null, "message": "Testimoni contoh kedua, hanya muncul di development.", "created_at": "2026-01-02T00:00:00Z" }
-] }
+{
+  "data": [
+    {
+      "id": "mock_1",
+      "name": "Contoh Rani",
+      "label": "Pengguna grup",
+      "message": "Bikin stiker jadi gampang banget, tinggal .s langsung jadi.",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "mock_2",
+      "name": "Contoh Bagas",
+      "label": "Chat pribadi",
+      "message": "Downloader-nya kepake tiap hari buat simpan video resep dari TikTok. Nggak perlu buka situs aneh-aneh lagi yang iklannya bikin pusing.",
+      "created_at": "2026-01-02T00:00:00Z"
+    },
+    {
+      "id": "mock_3",
+      "name": "Contoh Nadia",
+      "label": "Pengguna grup",
+      "message": "Grup kelas jadi rame gara-gara .s --brat",
+      "created_at": "2026-01-03T00:00:00Z"
+    },
+    {
+      "id": "mock_4",
+      "name": "Contoh Fikri",
+      "label": "Admin grup",
+      "message": "Saya pasang SuikaBot di grup alumni. Anggota yang jarang aktif sekarang ikut nimbrung buat bikin stiker, dan saya nggak perlu jelasin panjang lebar karena .menu sudah cukup jelas. Semoga nomornya awet terus.",
+      "created_at": "2026-01-04T00:00:00Z"
+    },
+    {
+      "id": "mock_5",
+      "name": "Contoh Ayu",
+      "label": "Chat pribadi",
+      "message": "Respon cepat, makasih SuikaBot!",
+      "created_at": "2026-01-05T00:00:00Z"
+    },
+    {
+      "id": "mock_6",
+      "name": "Contoh Dimas",
+      "label": "Pengguna grup",
+      "message": "Fitur audio dari link YouTube itu penyelamat pas mau dengerin podcast di jalan.",
+      "created_at": "2026-01-06T00:00:00Z"
+    },
+    {
+      "id": "mock_7",
+      "name": "Contoh Salsa",
+      "label": "Chat pribadi",
+      "message": "Awalnya iseng ping, eh ternyata fiturnya lengkap. Sekarang jadi bot andalan buat stiker dan download.",
+      "created_at": "2026-01-07T00:00:00Z"
+    },
+    {
+      "id": "mock_8",
+      "name": "Contoh Yoga",
+      "label": "Admin grup",
+      "message": "Gampang dimasukin ke grup, tinggal minta admin tambah nomornya.",
+      "created_at": "2026-01-08T00:00:00Z"
+    },
+    {
+      "id": "mock_9",
+      "name": "Contoh Intan",
+      "label": "Pengguna grup",
+      "message": "Stiker teks brat-nya lucu parah. Teman-teman satu grup sampai ketagihan bikin dari chat yang lagi ramai, jadi bahan bercanda tiap malam.",
+      "created_at": "2026-01-09T00:00:00Z"
+    },
+    {
+      "id": "mock_10",
+      "name": "Contoh Reza",
+      "label": "Chat pribadi",
+      "message": "Pernah lapor bug lewat .feedback dan beberapa hari kemudian sudah dibenerin. Mantap.",
+      "created_at": "2026-01-10T00:00:00Z"
+    },
+    {
+      "id": "mock_11",
+      "name": "Contoh Lala",
+      "label": "Pengguna grup",
+      "message": "Suka sama .menu yang rapi.",
+      "created_at": "2026-01-11T00:00:00Z"
+    },
+    {
+      "id": "mock_12",
+      "name": "Contoh Hendra",
+      "label": "Chat pribadi",
+      "message": "Saya pakai buat download video Instagram untuk bahan presentasi kantor. Kualitasnya bagus dan prosesnya cepat, jauh lebih praktis daripada aplikasi pihak ketiga.",
+      "created_at": "2026-01-12T00:00:00Z"
+    },
+    {
+      "id": "mock_13",
+      "name": "Contoh Putri",
+      "label": "Pengguna grup",
+      "message": "Bot paling sering dipakai di grup kami.",
+      "created_at": "2026-01-13T00:00:00Z"
+    },
+    {
+      "id": "mock_14",
+      "name": "Contoh Arif",
+      "label": "Admin grup",
+      "message": "Pas nomor lama kena blokir, info nomor baru langsung ada di Channel. Jadi grup nggak lama kehilangan bot.",
+      "created_at": "2026-01-14T00:00:00Z"
+    },
+    {
+      "id": "mock_15",
+      "name": "Contoh Citra",
+      "label": "Chat pribadi",
+      "message": "Stiker dari video juga bisa, keren!",
+      "created_at": "2026-01-15T00:00:00Z"
+    },
+    {
+      "id": "mock_16",
+      "name": "Contoh Galih",
+      "label": "Pengguna grup",
+      "message": "Kadang balasannya agak lama kalau lagi ramai, tapi tetap jalan. Overall puas banget, apalagi gratis dan nggak ribet daftar akun segala.",
+      "created_at": "2026-01-16T00:00:00Z"
+    },
+    {
+      "id": "mock_17",
+      "name": "Contoh Mega",
+      "label": "Chat pribadi",
+      "message": "Makasih udah bikin bot sebaik ini.",
+      "created_at": "2026-01-17T00:00:00Z"
+    },
+    {
+      "id": "mock_18",
+      "name": "Contoh Tegar",
+      "label": "Pengguna grup",
+      "message": "Downloader-nya dukung banyak platform, nggak cuma TikTok sama Instagram. Sangat membantu buat yang suka arsip konten.",
+      "created_at": "2026-01-18T00:00:00Z"
+    },
+    {
+      "id": "mock_19",
+      "name": "Contoh Wulan",
+      "label": "Admin grup",
+      "message": "Anak-anak grup jadi lebih aktif sejak ada SuikaBot. Fitur stiker paling laku, disusul download audio.",
+      "created_at": "2026-01-19T00:00:00Z"
+    },
+    {
+      "id": "mock_20",
+      "name": "Contoh Bima",
+      "label": "Chat pribadi",
+      "message": "Simpel, cepat, gratis.",
+      "created_at": "2026-01-20T00:00:00Z"
+    },
+    {
+      "id": "mock_21",
+      "name": "Contoh Kirana",
+      "label": "Pengguna grup",
+      "message": "Senang bisa traktir SuikaBot dan lihat nama sendiri di leaderboard, rasanya ikut dukung bot yang tiap hari dipakai.",
+      "created_at": "2026-01-21T00:00:00Z"
+    },
+    {
+      "id": "mock_22",
+      "name": "Contoh Johan",
+      "label": "Chat pribadi",
+      "message": "Fitur favorit saya .s, sudah ratusan stiker saya bikin. Kalau bisa ditambah fitur hapus background otomatis pasti makin seru, semoga masuk daftar rencana ya.",
+      "created_at": "2026-01-22T00:00:00Z"
+    },
+    {
+      "id": "mock_23",
+      "name": "Contoh Sinta",
+      "label": "Pengguna grup",
+      "message": "Nggak nyangka bot gratis bisa selengkap ini.",
+      "created_at": "2026-01-23T00:00:00Z"
+    },
+    {
+      "id": "mock_24",
+      "name": "Contoh Oki",
+      "label": "Admin grup",
+      "message": "Pengaturannya nggak ribet dan anggota grup langsung paham cara pakainya.",
+      "created_at": "2026-01-24T00:00:00Z"
+    }
+  ]
+}
