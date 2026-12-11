@@ -46,11 +46,14 @@ jobs:
       - name: Assert production output
         run: |
           grep -q "Sitemap:" out/robots.txt || { echo "robots.txt has no Sitemap line"; exit 1; }
-          if grep -rl "localhost" out --include=*.html --include=*.xml --include=*.txt; then
+          if grep -rl "localhost" out --include='*.html' --include='*.xml' --include='*.txt'; then
             echo "localhost found in build output"; exit 1
           fi
           if grep -q "noindex" out/index.html; then
             echo "index.html contains noindex"; exit 1
+          fi
+          if grep -rqE "Contoh Pengguna|mock_1|0\.0\.0-mock" out; then
+            echo "mock fixtures in build output"; exit 1
           fi
 
       - name: Deploy to Cloudflare Pages

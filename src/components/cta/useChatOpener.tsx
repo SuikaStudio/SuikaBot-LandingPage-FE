@@ -1,8 +1,9 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBots } from '@/lib/api/client'
 import type { BotList } from '@/lib/api/types'
+import type { NoBotReason } from './NoBotDialog'
 import { pickOnlineBot, waLink } from '@/lib/bots'
 import { track } from '@/lib/track'
 
@@ -50,10 +51,15 @@ export function useChatOpener(opts: {
   event?: 'chat_cta_click' | 'status_chat_click' | 'command_try_click'
 }) {
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogReason, setDialogReason] = useState<NoBotReason>('no_bot')
   const [pending, setPending] = useState(false)
   const busy = useRef(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { text, location, event = 'chat_cta_click' } = opts
+
+  useEffect(() => {
+    void loadBots().catch(() => {})
+  }, [])
 
   const onClick = useCallback(async () => {
     if (busy.current) return
@@ -63,12 +69,14 @@ export function useChatOpener(opts: {
       const out = await loadWithCap()
       if (out.kind === 'error') {
         track(event, { location, result: 'error' })
+        setDialogReason('error')
         setDialogOpen(true)
         return
       }
       const bot = pickOnlineBot(out.data.list, out.data.active)
       if (!bot) {
         track(event, { location, result: 'no_bot' })
+        setDialogReason('no_bot')
         setDialogOpen(true)
         return
       }
@@ -82,8 +90,7 @@ export function useChatOpener(opts: {
 
   const closeDialog = useCallback(() => {
     setDialogOpen(false)
-    triggerRef.current?.focus()
   }, [])
 
-  return { onClick, pending, dialogOpen, closeDialog, triggerRef }
+  return { onClick, pending, dialogOpen, dialogReason, closeDialog, triggerRef }
 }

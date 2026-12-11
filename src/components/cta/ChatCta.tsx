@@ -17,7 +17,7 @@ const styles = {
 } as const
 
 export function ChatCta({ location, variant }: Props) {
-  const { onClick, pending, dialogOpen, closeDialog, triggerRef } = useChatOpener({
+  const { onClick, pending, dialogOpen, dialogReason, closeDialog, triggerRef } = useChatOpener({
     text: '.menu',
     location,
   })
@@ -32,7 +32,7 @@ export function ChatCta({ location, variant }: Props) {
       >
         Chat SuikaBot
       </button>
-      <NoBotDialog open={dialogOpen} onClose={closeDialog} />
+      <NoBotDialog open={dialogOpen} reason={dialogReason} onClose={closeDialog} returnFocusRef={triggerRef} />
     </>
   )
 }

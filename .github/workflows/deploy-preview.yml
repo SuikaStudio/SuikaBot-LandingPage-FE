@@ -31,6 +31,7 @@ jobs:
           SECRETS_JSON: ${{ toJSON(secrets) }}
           PREVIEW_SITE_URL: ${{ vars.PREVIEW_SITE_URL }}
         run: |
+          test -n "$PREVIEW_SITE_URL" || { echo "PREVIEW_SITE_URL is not set"; exit 1; }
           echo "$VARS_JSON" | jq -r 'to_entries[] | select(.key != "NEXT_PUBLIC_SITE_ENV" and .key != "NEXT_PUBLIC_SITE_URL") | "\(.key)=\(.value)"' > .env
           echo "$SECRETS_JSON" | jq -r 'to_entries[] | select(.key | startswith("NEXT_PUBLIC_")) | select(.key != "NEXT_PUBLIC_SITE_ENV" and .key != "NEXT_PUBLIC_SITE_URL") | "\(.key)=\(.value)"' >> .env
           echo "NEXT_PUBLIC_SITE_ENV=preview" >> .env
@@ -41,7 +42,7 @@ jobs:
 
       - name: Assert preview output
         run: |
-          grep -q "Disallow: /" out/robots.txt || { echo "robots.txt does not disallow all"; exit 1; }
+          grep -qx "Disallow: /" out/robots.txt || { echo "robots.txt does not disallow all"; exit 1; }
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

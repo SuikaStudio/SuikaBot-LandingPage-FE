@@ -100,7 +100,7 @@ export function Stats() {
   }
 
   return (
-    <SectionShell id="statistik" label="Statistik" title="Dipakai orang sungguhan" className="py-14 md:py-20">
+    <SectionShell id="statistik" label="Statistik" title="SuikaBot dalam angka" className="py-14 md:py-20">
       {body}
     </SectionShell>
   )

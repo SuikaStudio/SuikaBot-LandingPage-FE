@@ -13,23 +13,23 @@ function requireApi(): string {
   return api
 }
 
-// Mock fixtures are imported only from the dev branch so they never reach a production bundle.
+// The literal NODE_ENV check lets the bundler drop these mock imports from production builds.
 export async function getBots(): Promise<BotList> {
-  if (!config.apiUrl && config.isDev) {
+  if (process.env.NODE_ENV === 'development' && !config.apiUrl) {
     return parseBots((await import('@/mocks/bots.json')).default)
   }
   return parseBots(await fetchJson(`${requireApi()}/web/suika-bot-list`))
 }
 
 export async function getIdentities(): Promise<Identities> {
-  if (!config.apiUrl && config.isDev) {
+  if (process.env.NODE_ENV === 'development' && !config.apiUrl) {
     return parseIdentities((await import('@/mocks/identities.json')).default)
   }
   return parseIdentities(await fetchJson(`${requireApi()}/total-identities/wa`))
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  if (config.isDev) {
+  if (process.env.NODE_ENV === 'development') {
     const mock = async () => parseTestimonials((await import('@/mocks/testimonials.json')).default)
     if (!config.apiUrl) return mock()
     try {
@@ -48,7 +48,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function getTraktir(limit = 10): Promise<Traktir> {
-  if (config.isDev) {
+  if (process.env.NODE_ENV === 'development') {
     const mock = async () => parseTraktir((await import('@/mocks/traktir.json')).default)
     if (!config.apiUrl) return mock()
     try {

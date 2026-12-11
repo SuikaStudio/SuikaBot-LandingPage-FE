@@ -13,7 +13,7 @@ type Props = {
 }
 
 export function OpenChatButton({ text, label, location, event, className }: Props) {
-  const { onClick, pending, dialogOpen, closeDialog, triggerRef } = useChatOpener({ text, location, event })
+  const { onClick, pending, dialogOpen, dialogReason, closeDialog, triggerRef } = useChatOpener({ text, location, event })
   return (
     <>
       <button
@@ -28,7 +28,7 @@ export function OpenChatButton({ text, label, location, event, className }: Prop
       >
         {label}
       </button>
-      <NoBotDialog open={dialogOpen} onClose={closeDialog} />
+      <NoBotDialog open={dialogOpen} reason={dialogReason} onClose={closeDialog} returnFocusRef={triggerRef} />
     </>
   )
 }

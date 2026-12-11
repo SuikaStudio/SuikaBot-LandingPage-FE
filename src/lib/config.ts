@@ -22,7 +22,4 @@ export const config = {
   get clarityId(): string | null {
     return clean(process.env.NEXT_PUBLIC_CLARITY_ID)
   },
-  get isDev(): boolean {
-    return process.env.NODE_ENV === 'development'
-  },
 }

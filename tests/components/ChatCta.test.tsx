@@ -53,9 +53,39 @@ describe('ChatCta', () => {
     expect(screen.getByRole('link', { name: /status/i })).toHaveAttribute('href', '/status/')
     expect(screen.getByRole('link', { name: /channel/i })).toHaveAttribute('href', expect.stringContaining('whatsapp.com/channel/'))
     expect(track).toHaveBeenCalledWith('chat_cta_click', { location: 'navbar', result: 'no_bot' })
+    const focusSpy = vi.spyOn(btn, 'focus')
+    let openWhenFocused: boolean | null = null
+    focusSpy.mockImplementation(() => { openWhenFocused = (dialog as HTMLDialogElement).open })
     fireEvent.keyDown(dialog, { key: 'Escape' })
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(focusSpy).toHaveBeenCalled()
+    expect(openWhenFocused).toBe(false)
+    expect((dialog as HTMLDialogElement).open).toBe(false)
+    expect(dialog).toBeInTheDocument()
+  })
+
+  it('returns real focus to the trigger after Escape', async () => {
+    getBots.mockResolvedValue(offline)
+    render(<ChatCta location="navbar" variant="pill" />)
+    const btn = screen.getByRole('button', { name: 'Chat SuikaBot' })
+    await userEvent.click(btn)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'Escape' })
     expect(btn).toHaveFocus()
+  })
+
+  it('shows the no-bot copy, not the error copy, when all numbers are offline', async () => {
+    getBots.mockResolvedValue(offline)
+    render(<ChatCta location="hero" variant="primary" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Chat SuikaBot' }))
+    expect(await screen.findByRole('heading', { name: 'Semua nomor SuikaBot sedang tidak aktif' })).toBeInTheDocument()
+    expect(screen.queryByText('Status nomor belum bisa dicek')).toBeNull()
+  })
+
+  it('preloads bot data on mount with one shared request across instances', async () => {
+    getBots.mockResolvedValue(online)
+    render(<><ChatCta location="hero" variant="primary" /><ChatCta location="navbar" variant="pill" /></>)
+    await act(async () => {})
+    expect(getBots).toHaveBeenCalledTimes(1)
   })
 
   it('waits for pending data and opens once on double click', async () => {
@@ -78,14 +108,16 @@ describe('ChatCta', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(3001) })
     expect(open).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Status nomor belum bisa dicek' })).toBeInTheDocument()
     expect(track).toHaveBeenCalledWith('chat_cta_click', { location: 'hero', result: 'error' })
   })
 
   it('shows the dialog with result error when the API fails, and retries on next click', async () => {
-    getBots.mockRejectedValueOnce(new Error('x'))
+    getBots.mockRejectedValue(new Error('x'))
     render(<ChatCta location="hero" variant="primary" />)
     await userEvent.click(screen.getByRole('button', { name: 'Chat SuikaBot' }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Status nomor belum bisa dicek' })).toBeInTheDocument()
     expect(track).toHaveBeenCalledWith('chat_cta_click', { location: 'hero', result: 'error' })
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     getBots.mockResolvedValue(online)

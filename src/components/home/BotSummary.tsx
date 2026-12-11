@@ -7,13 +7,15 @@ import { useRemote } from '@/lib/hooks/useRemote'
 import { Reveal } from '@/components/ui/Reveal'
 
 export function BotSummary() {
-  const { state, data } = useRemote(getBots)
+  const { state, data, reload } = useRemote(getBots)
   let text: string | null = null
   if (state === 'success' && data) {
     const online = data.list.filter((b) => botState(b) === 'online').length
     text = online > 0 ? `${online} nomor online` : 'Belum ada nomor yang online'
   } else if (state === 'loading') {
     text = 'Memuat status nomor'
+  } else if (state === 'error') {
+    text = 'Status nomor belum bisa dimuat'
   }
 
   return (
@@ -27,10 +29,19 @@ export function BotSummary() {
                 {text}
               </p>
             ) : null}
+            {state === 'error' ? (
+              <button
+                type="button"
+                onClick={reload}
+                className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-5 font-medium text-green-text"
+              >
+                Coba lagi
+              </button>
+            ) : null}
           </div>
           <Link
             href="/status"
-            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 font-medium text-green-text hover:bg-surface"
+            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 font-medium text-green-text hover:bg-surface-2"
           >
             Lihat status semua nomor
           </Link>

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import robots, { robotsFor } from '@/app/robots'
 import sitemap, { sitemapFor } from '@/app/sitemap'
+import { metadata as homeMetadata } from '@/app/page'
 
 describe('robotsFor', () => {
   it('disallows everything and has no sitemap on preview', () => {
@@ -59,4 +60,11 @@ describe('public/_headers', () => {
       expect(block).toContain('Content-Type: image/png')
     },
   )
+})
+
+describe('home metadata', () => {
+  it('has a description and a canonical of /', () => {
+    expect(homeMetadata.description).toMatch(/SuikaBot/)
+    expect(homeMetadata.alternates?.canonical).toBe('/')
+  })
 })

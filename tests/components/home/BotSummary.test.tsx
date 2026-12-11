@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot, BotList } from '@/lib/api/types'
 
@@ -36,12 +37,17 @@ describe('BotSummary', () => {
     expect(await screen.findByText('Belum ada nomor yang online')).toBeInTheDocument()
   })
 
-  it('shows only the status link on error', async () => {
-    getBots.mockRejectedValue(new Error('x'))
+  it('shows an error text with retry on error, never a zero count', async () => {
+    getBots.mockRejectedValueOnce(new Error('x'))
     render(<BotSummary />)
-    await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull())
+    expect(await screen.findByText('Status nomor belum bisa dimuat')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('link', { name: /status/i })).toHaveAttribute('href', '/status/')
     expect(screen.queryByText(/nomor online/)).toBeNull()
     expect(screen.queryByText(/^0/)).toBeNull()
+    getBots.mockResolvedValue({ list: [bot('1', true)], active: null, version: null })
+    await userEvent.click(screen.getByRole('button', { name: 'Coba lagi' }))
+    expect(getBots).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText('1 nomor online')).toBeInTheDocument()
   })
 })

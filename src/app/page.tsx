@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { BotSummary } from '@/components/home/BotSummary'
 import { Faq } from '@/components/home/Faq'
 import { faqItems, faqJsonLd } from '@/components/home/faq-data'
@@ -7,6 +8,11 @@ import { Testimonials } from '@/components/home/Testimonials'
 import { TraktirLeaderboard } from '@/components/home/TraktirLeaderboard'
 import { Hero } from '@/components/hero/Hero'
 import { getSnapshot } from '@/lib/commands-snapshot'
+
+export const metadata: Metadata = {
+  description: 'SuikaBot, bot WhatsApp dari Suika Studio untuk chat pribadi dan grup: buat stiker, unduh video, dan lainnya.',
+  alternates: { canonical: '/' },
+}
 
 export default function Home() {
   const commands = getSnapshot()
