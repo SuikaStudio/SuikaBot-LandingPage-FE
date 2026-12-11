@@ -29,7 +29,8 @@ beforeEach(() => {
 describe('CommandsExplorer', () => {
   it('renders all snapshot commands initially', () => {
     render(<CommandsExplorer initial={getSnapshot()} />)
-    expect(screen.getAllByRole('listitem').filter((li) => li.dataset.command)).toHaveLength(5)
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(document.querySelectorAll('tr[data-command]')).toHaveLength(5)
   })
 
   it('filters by typing and updates the URL', async () => {
@@ -37,8 +38,8 @@ describe('CommandsExplorer', () => {
     const spy = vi.spyOn(window.history, 'replaceState')
     render(<CommandsExplorer initial={getSnapshot()} />)
     await user.type(screen.getByRole('searchbox'), 'tiktok')
-    const items = screen.getAllByRole('listitem').filter((li) => li.dataset.command)
-    expect(items.map((li) => li.dataset.command)).toEqual(['.download'])
+    const items = [...document.querySelectorAll<HTMLElement>('[data-command]')]
+    expect(items.map((tr) => tr.dataset.command)).toEqual(['.download'])
     expect(spy).toHaveBeenLastCalledWith(null, '', '/commands/?q=tiktok')
   })
 
@@ -84,16 +85,34 @@ describe('CommandsExplorer', () => {
     expect(within(first).getByText('baru')).toBeInTheDocument()
   })
 
-  it('expands a card with platforms, options and limits', async () => {
+  it('expands a row into its detail row with platforms, options and limits', async () => {
     const user = userEvent.setup()
     render(<CommandsExplorer initial={getSnapshot()} />)
     const item = document.querySelector('[data-command=".download"]') as HTMLElement
     const toggle = within(item).getByRole('button', { expanded: false })
+    const detail = document.getElementById(toggle.getAttribute('aria-controls')!) as HTMLElement
+    expect(detail).not.toBeVisible()
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(within(item).getAllByTestId('platform')).toHaveLength(22)
-    expect(within(item).getByText('--audio')).toBeInTheDocument()
-    expect(within(item).getByText('Maksimal ukuran file 20 MB')).toBeInTheDocument()
+    expect(detail).toBeVisible()
+    expect(within(detail).getAllByTestId('platform')).toHaveLength(22)
+    expect(within(detail).getByText('--audio')).toBeInTheDocument()
+    expect(within(detail).getByText('Maksimal ukuran file 20 MB')).toBeInTheDocument()
+  })
+
+  it('sorts by command name from the column header and flips on a second press', async () => {
+    const user = userEvent.setup()
+    render(<CommandsExplorer initial={getSnapshot()} />)
+    const names = () => [...document.querySelectorAll<HTMLElement>('tr[data-command]')].map((tr) => tr.dataset.command)
+    expect(names()).toEqual(['p', 'hi', '.menu', '.sticker', '.download'])
+    const header = screen.getByRole('columnheader', { name: /Command/ })
+    await user.click(within(header).getByRole('button'))
+    expect(header).toHaveAttribute('aria-sort', 'ascending')
+    const asc = names()
+    expect(asc).toEqual([...asc].sort((a, b) => a!.localeCompare(b!, 'id')))
+    await user.click(within(header).getByRole('button'))
+    expect(header).toHaveAttribute('aria-sort', 'descending')
+    expect(names()).toEqual([...asc].reverse())
   })
 
   it('copies the command name', async () => {
