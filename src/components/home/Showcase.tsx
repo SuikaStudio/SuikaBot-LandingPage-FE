@@ -6,6 +6,7 @@ import { TRAKTIR_COMMAND } from '@/components/home/TraktirLeaderboard'
 import { BotChatAvatar, GroupAvatar, PersonAvatar } from '@/components/ui/ChatAvatar'
 import { BIG_QUERY, BigFit, FitBox, GROW_MAX_SCALE, GROW_QUERY, WIDE_QUERY } from '@/components/ui/FitBox'
 import { Reveal } from '@/components/ui/Reveal'
+import { ScrollHint } from '@/components/ui/ScrollHint'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
 import { noCopy, noCopyClass } from '@/lib/noCopy'
 
@@ -82,7 +83,7 @@ function StickerPanel() {
       <Msg mine time="19.02">gas nongkrong nanti malam</Msg>
       <Msg mine time="19.02">
         <span className="mb-1 block rounded border-l-4 border-green-text bg-text/5 px-2 py-1 text-[12px]">
-          <b className="block font-medium text-green-text">Kamu</b>
+          <b className="block font-medium text-wa-quote">Kamu</b>
           gas nongkrong nanti malam
         </span>
         <span className="font-mono text-[12px]">.s --brat</span>
@@ -379,6 +380,9 @@ function PinnedShowcase() {
               ))}
               <span className="ml-auto hidden wide:inline-flex">{allCommandsLink}</span>
             </div>
+            <ScrollHint step={active} last={active === slides.length - 1}>
+              Scroll untuk fitur berikutnya
+            </ScrollHint>
           </div>
           <FitBox className="flex-[0_1_auto]" maxScale={grow ? GROW_MAX_SCALE : 1}>
           <div className="grid">

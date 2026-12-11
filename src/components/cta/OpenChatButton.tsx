@@ -1,6 +1,6 @@
 'use client'
 
-import type { TrackEvent } from '@/lib/track'
+import type { ChatEvent } from '@/lib/track'
 import { NoBotDialog } from './NoBotDialog'
 import { useChatOpener } from './useChatOpener'
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon'
@@ -9,7 +9,7 @@ type Props = {
   text: string
   label: string
   location: string
-  event?: TrackEvent
+  event?: ChatEvent
   className?: string
 }
 

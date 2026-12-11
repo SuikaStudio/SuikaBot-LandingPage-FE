@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
 
 // How far the phone may be turned by dragging, in degrees. Narrow screens get a gentler range so the turned phone
 // stays inside the hero.
@@ -10,6 +11,10 @@ const MAX_X = 14
 // Layers behind the face give the body its thickness when it turns.
 const DEPTH_LAYERS = 8
 const LAYER_GAP = 1.5
+// How long the spring back to front takes, in ms; matches the transition below.
+const SETTLE_MS = 900
+// Only mouse screens float the phone (see globals.css); touch screens keep it still between drags.
+const FLOAT_QUERY = '(hover: hover) and (pointer: fine)'
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -17,11 +22,21 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * Puts the hero phone in 3D with CSS only: it floats gently, can be turned within a small range by dragging (mouse or
  * a sideways swipe; vertical swipes still scroll the page) and springs back to face front when let go.
  * Reduced motion: no float, no turning. The pause button stops the float as it stops the chat.
+ * The depth layers are only drawn while the phone can show its side: always on floating (mouse) screens, and on touch
+ * screens from the start of a drag until it has settled back, so a phone at rest is one flat layer for weak GPUs.
  */
 export function Phone3D({ children, paused, reduced }: { children: React.ReactNode; paused: boolean; reduced: boolean }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const drag = useRef<{ x: number; y: number; rx: number; ry: number; maxY: number } | null>(null)
+  const floats = useMediaQuery(FLOAT_QUERY)
+  const [settling, setSettling] = useState(false)
+  useEffect(() => {
+    if (!settling) return
+    const id = setTimeout(() => setSettling(false), SETTLE_MS)
+    return () => clearTimeout(id)
+  }, [settling])
+  const showDepth = floats || dragging || settling
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduced || (e.pointerType === 'mouse' && e.button !== 0)) return
@@ -45,6 +60,7 @@ export function Phone3D({ children, paused, reduced }: { children: React.ReactNo
     if (!drag.current) return
     drag.current = null
     setDragging(false)
+    setSettling(true)
     setTilt({ x: 0, y: 0 })
   }
 
@@ -64,10 +80,10 @@ export function Phone3D({ children, paused, reduced }: { children: React.ReactNo
           className="phone-tilt relative"
           style={{
             transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-            transition: dragging ? 'none' : 'transform 0.9s cubic-bezier(0.2, 1.5, 0.4, 1)',
+            transition: dragging ? 'none' : `transform ${SETTLE_MS}ms cubic-bezier(0.2, 1.5, 0.4, 1)`,
           }}
         >
-          {Array.from({ length: DEPTH_LAYERS }, (_, i) => (
+          {Array.from({ length: showDepth ? DEPTH_LAYERS : 0 }, (_, i) => (
             <span
               key={i}
               aria-hidden="true"
@@ -85,7 +101,7 @@ export function Phone3D({ children, paused, reduced }: { children: React.ReactNo
               backgroundImage: 'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.09) 50%, transparent 62%)',
               backgroundSize: '260% 100%',
               backgroundPosition: `${50 - tilt.y * 1.6}% 0`,
-              transition: dragging ? 'none' : 'background-position 0.9s cubic-bezier(0.2, 1.5, 0.4, 1)',
+              transition: dragging ? 'none' : `background-position ${SETTLE_MS}ms cubic-bezier(0.2, 1.5, 0.4, 1)`,
             }}
           />
         </div>

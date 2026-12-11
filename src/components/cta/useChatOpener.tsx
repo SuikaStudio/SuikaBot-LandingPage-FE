@@ -5,7 +5,7 @@ import { getBots } from '@/lib/api/client'
 import type { BotList } from '@/lib/api/types'
 import type { NoBotReason } from './NoBotDialog'
 import { pickOnlineBot, waLink } from '@/lib/bots'
-import { track } from '@/lib/track'
+import { track, type ChatEvent } from '@/lib/track'
 
 const WAIT_MS = 3000
 
@@ -48,7 +48,7 @@ function loadWithCap(): Promise<Outcome> {
 export function useChatOpener(opts: {
   text: string
   location: string
-  event?: 'chat_cta_click' | 'status_chat_click' | 'command_try_click'
+  event?: ChatEvent
 }) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [dialogReason, setDialogReason] = useState<NoBotReason>('no_bot')

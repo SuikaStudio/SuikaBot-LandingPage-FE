@@ -32,7 +32,7 @@ export default function CommandsPage() {
             height={logo.logogramCalm.height}
             alt=""
             priority
-            className="status-mascot hidden w-32 drop-shadow-[0_20px_24px_rgba(0,0,0,0.3)] md:block"
+            className="status-mascot hidden w-32 object-contain drop-shadow-[0_20px_24px_rgba(0,0,0,0.3)] md:block"
           />
         </div>
       </div>

@@ -3,8 +3,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ChatCta } from '@/components/cta/ChatCta'
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon'
 import { logo } from '@/lib/brand'
+import { links } from '@/lib/links'
+import { track } from '@/lib/track'
 import { ThemeToggle } from './ThemeToggle'
 
 const navLinks = [
@@ -13,6 +15,23 @@ const navLinks = [
 ]
 
 const linkClass = 'inline-flex min-h-11 items-center rounded-full px-4 text-text hover:bg-surface-2'
+
+// The hero and "Cara pakai" already open a chat with the bot; the navbar points to the update channel instead.
+function ChannelLink() {
+  return (
+    <a
+      href={links.channel}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => track('channel_click', { location: 'navbar' })}
+      className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-lime px-4 text-sm font-medium text-ink transition-[filter] hover:brightness-95 sm:px-5"
+    >
+      <WhatsAppIcon />
+      Channel WA
+      <span className="sr-only"> (buka di tab baru)</span>
+    </a>
+  )
+}
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
@@ -63,9 +82,9 @@ export function Navbar() {
         <div className="hidden md:block">
           <ThemeToggle />
         </div>
-        {/* Below 360px the logo, this button and the menu toggle no longer fit one row, so it moves into the menu. */}
+        {/* Below 360px the logo, this link and the menu toggle no longer fit one row, so it moves into the menu. */}
         <div className="hidden min-[360px]:block">
-          <ChatCta location="navbar" variant="pill" />
+          <ChannelLink />
         </div>
         <button
           ref={toggleRef}
@@ -91,7 +110,7 @@ export function Navbar() {
             </li>
           ))}
           <li className="mt-2 min-[360px]:hidden">
-            <ChatCta location="navbar" variant="pill" />
+            <ChannelLink />
           </li>
           <li className="mt-2 border-t border-line pt-3">
             <ThemeToggle withLabel />

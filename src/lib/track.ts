@@ -1,4 +1,6 @@
-export type TrackEvent = 'chat_cta_click' | 'status_chat_click' | 'command_try_click'
+// Events from buttons that open a chat with the bot.
+export type ChatEvent = 'chat_cta_click' | 'status_chat_click' | 'command_try_click'
+export type TrackEvent = ChatEvent | 'channel_click'
 
 type Clarity = (...args: string[]) => void
 
