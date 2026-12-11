@@ -3,6 +3,7 @@
 import type { TrackEvent } from '@/lib/track'
 import { NoBotDialog } from './NoBotDialog'
 import { useChatOpener } from './useChatOpener'
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon'
 
 type Props = {
   text: string
@@ -23,9 +24,10 @@ export function OpenChatButton({ text, label, location, event, className }: Prop
         aria-busy={pending}
         className={
           className ??
-          'inline-flex min-h-11 items-center justify-center rounded-full bg-lime px-5 text-sm font-medium text-text hover:brightness-95'
+          'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lime px-5 text-sm font-medium text-ink hover:brightness-95'
         }
       >
+        <WhatsAppIcon />
         {label}
       </button>
       <NoBotDialog open={dialogOpen} reason={dialogReason} onClose={closeDialog} returnFocusRef={triggerRef} />

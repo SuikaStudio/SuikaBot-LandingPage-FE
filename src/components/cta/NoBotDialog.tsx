@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useId, useRef } from 'react'
 import type { RefObject } from 'react'
 import { links } from '@/lib/links'
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon'
 
 export type NoBotReason = 'no_bot' | 'error'
 
@@ -46,6 +47,7 @@ export function NoBotDialog({ open, reason, onClose, returnFocusRef }: Props) {
 
   return (
     <dialog
+      data-lenis-prevent
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
@@ -73,7 +75,7 @@ export function NoBotDialog({ open, reason, onClose, returnFocusRef }: Props) {
           <Link
             href="/status/"
             onClick={onClose}
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-lime px-5 font-medium text-text"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-lime px-5 font-medium text-ink"
           >
             Lihat halaman status
           </Link>
@@ -81,8 +83,9 @@ export function NoBotDialog({ open, reason, onClose, returnFocusRef }: Props) {
             href={links.channel}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 font-medium text-green-text"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-5 font-medium text-green-text"
           >
+            <WhatsAppIcon />
             Channel WhatsApp
           </a>
         </div>
