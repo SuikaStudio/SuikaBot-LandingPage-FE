@@ -31,3 +31,6 @@ package-lock.json
 out
 next-env.d.ts
 *.tsbuildinfo
+
+# Claude Code personal settings
+.claude/settings.local.json
