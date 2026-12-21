@@ -103,7 +103,7 @@ function buildTestimonials(v1Values, v2Values, limit) {
     var time = cellText(row['Time']);
     var source = cellText(row['MsgSource']);
     items.push({
-      id: 'v1_' + shortHash(time + '|' + source),
+      id: 'v1_' + shortHash(time + '|' + source + '|' + message),
       name: displayName(row),
       label: labelFromChatId(source),
       message: message,
@@ -114,8 +114,10 @@ function buildTestimonials(v1Values, v2Values, limit) {
   rowsToObjects(v2Values).forEach(function (row) {
     var message = cellText(row['Message']);
     if (!isShown(row) || message === '') return;
+    // A blank ID would be dropped by the site parser, so derive a stable one.
+    var rowId = cellText(row['ID']) || 'v2_' + shortHash(cellText(row['Time']) + '|' + message);
     items.push({
-      id: cellText(row['ID']),
+      id: rowId,
       name: displayName(row),
       label: labelV2(row['ExtraInfo']),
       message: message,
@@ -212,7 +214,7 @@ function findPersonalData(payload) {
   function check(s) {
     if (typeof s === 'string' && (phone.test(s.replace(/[\s.\-()\/_]/g, '')) || waId.test(s))) found.push(s);
   }
-  payload.testimonials.forEach(function (t) { check(t.name); check(t.message); });
+  payload.testimonials.forEach(function (t) { check(t.id); check(t.name); check(t.message); });
   payload.traktir.items.forEach(function (t) { check(t.name); });
   return found;
 }

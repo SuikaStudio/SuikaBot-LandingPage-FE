@@ -81,7 +81,7 @@ function publish() {
   var ui = SpreadsheetApp.getUi();
   var answer = ui.alert(
     'Publikasikan data?',
-    'Testimoni dan leaderboard Traktir yang tampil sekarang akan dikirim ke website.',
+    'Testimoni dan leaderboard Traktir seperti di Pratinjau akan dikirim ke website. Lanjutkan?',
     ui.ButtonSet.YES_NO
   );
   if (answer !== ui.Button.YES) return;
@@ -108,13 +108,19 @@ function publish() {
     return;
   }
 
-  var response = UrlFetchApp.fetch(DISPATCH_URL, {
-    method: 'post',
-    contentType: 'application/json',
-    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
-    payload: JSON.stringify({ event_type: 'site-data-published' }),
-    muteHttpExceptions: true
-  });
+  var response;
+  try {
+    response = UrlFetchApp.fetch(DISPATCH_URL, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+      payload: JSON.stringify({ event_type: 'site-data-published' }),
+      muteHttpExceptions: true
+    });
+  } catch (e) {
+    ui.alert('Data tersimpan, tapi gagal menghubungi GitHub: ' + e.message);
+    return;
+  }
   var code = response.getResponseCode();
   if (code === 204) {
     ui.alert('Data tersimpan. Website sedang di-build ulang, biasanya selesai dalam beberapa menit.');

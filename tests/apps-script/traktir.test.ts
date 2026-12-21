@@ -102,6 +102,15 @@ describe('buildPayload and findPersonalData', () => {
     expect(found).toContain('chat aku 0812 3456 7890')
   })
 
+  it('flags a testimonial id that looks like a phone number', () => {
+    const p = {
+      published_at: '',
+      testimonials: [{ id: '0812 3456 7890', name: 'A', label: null, message: 'halo', created_at: '' }],
+      traktir: { updated_at: '', items: [] },
+    }
+    expect(plain(L.findPersonalData(p))).toEqual(['0812 3456 7890'])
+  })
+
   it('flags WhatsApp ids', () => {
     const p = {
       published_at: '',

@@ -59,7 +59,7 @@ it('keeps only Tampil rows from v1 and v2, newest first, without personal data',
   const out = plain(L.buildTestimonials(v1, v2))
   expect(out).toEqual([
     { id: 'qiaCOYa7', name: 'Subhan', label: 'Pengguna grup', message: 'mantap', created_at: '2025-04-20T12:52:40.300Z' },
-    { id: `v1_${L.shortHash('2024-10-01 18:38:10|120363@g.us')}`, name: 'Gabriel N.', label: 'Pengguna grup', message: 'bot keren', created_at: '2024-10-01T11:38:10.000Z' },
+    { id: `v1_${L.shortHash('2024-10-01 18:38:10|120363@g.us|bot keren')}`, name: 'Gabriel N.', label: 'Pengguna grup', message: 'bot keren', created_at: '2024-10-01T11:38:10.000Z' },
   ])
   expect(JSON.stringify(out)).not.toMatch(/62812|@g\.us|@c\.us/)
 })
@@ -111,3 +111,18 @@ it('rows without a valid time stay, sorted last with empty created_at', () => {
 })
 
 it('missing tab (empty values) gives []', () => { expect(plain(L.buildTestimonials([], []))).toEqual([]) })
+
+it('v2 row with blank ID gets a stable fallback id', () => {
+  const v2 = [V2_HEAD, ['', '2025-04-20T12:52:40.300Z', 'SUIKA_BOT', 'A', '', '', 'tanpa id', '', '', 'Tampil', '', '']]
+  const out = plain(L.buildTestimonials([], v2))
+  expect(out[0].id).toBe(`v2_${L.shortHash('2025-04-20T12:52:40.300Z|tanpa id')}`)
+  expect(plain(L.buildTestimonials([], v2))[0].id).toBe(out[0].id)
+})
+
+it('two v1 rows with the same time and source but different messages get different ids', () => {
+  const v1 = [V1_HEAD,
+    ['#', '2024-10-01 10:00:00', 'x@g.us', 'A', '', 'satu', '', '', 'Tampil', '', ''],
+    ['#', '2024-10-01 10:00:00', 'x@g.us', 'B', '', 'dua', '', '', 'Tampil', '', '']]
+  const ids = plain(L.buildTestimonials(v1, [])).map((t) => t.id)
+  expect(new Set(ids).size).toBe(2)
+})
