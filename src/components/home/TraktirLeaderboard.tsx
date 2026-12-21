@@ -3,11 +3,8 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { OpenChatButton } from '@/components/cta/OpenChatButton'
-import { SectionState } from '@/components/ui/SectionState'
-import { getTraktir } from '@/lib/api/client'
-import type { TraktirEntry } from '@/lib/api/types'
+import type { Traktir, TraktirEntry } from '@/lib/api/types'
 import { formatRupiah } from '@/lib/format'
-import { useRemote } from '@/lib/hooks/useRemote'
 
 // Exact command name is still unconfirmed with the owner (.traktir or .donate).
 export const TRAKTIR_COMMAND = '.traktir'
@@ -75,7 +72,7 @@ function Avatar({ entry, className }: { entry: TraktirEntry; className: string }
 }
 const bar = 'block rounded-full bg-white/15'
 
-// A slot is one leaderboard position: a real entry, a loading skeleton, or still open (nobody holds that rank yet).
+// A slot is one leaderboard position: a real entry, or still open (nobody holds that rank yet).
 type Slot = { rank: number; entry: TraktirEntry | null }
 
 function slotsFrom(items: TraktirEntry[]): Slot[] {
@@ -83,8 +80,8 @@ function slotsFrom(items: TraktirEntry[]): Slot[] {
   return Array.from({ length: RANKS }, (_, i) => ({ rank: i + 1, entry: byRank.get(i + 1) ?? null }))
 }
 
-function OpenLabel({ loading }: { loading: boolean }) {
-  return loading ? <span className="sr-only">Memuat</span> : <span className="block shrink-0 whitespace-nowrap text-sm text-muted">Belum ada</span>
+function OpenLabel() {
+  return <span className="block shrink-0 whitespace-nowrap text-sm text-muted">Belum ada</span>
 }
 
 function Crown() {
@@ -103,7 +100,7 @@ function Crown() {
   )
 }
 
-function Podium({ slots, loading }: { slots: Slot[]; loading: boolean }) {
+function Podium({ slots }: { slots: Slot[] }) {
   return (
     <ol
       data-testid="traktir-podium"
@@ -113,7 +110,7 @@ function Podium({ slots, loading }: { slots: Slot[]; loading: boolean }) {
       {slots.map(({ rank, entry: e }) => {
         const st = podiumStyle[rank]
         return (
-          <li key={rank} data-slot={e ? 'filled' : loading ? 'loading' : 'open'} className={`flex min-w-0 flex-col ${st.order}`}>
+          <li key={rank} data-slot={e ? 'filled' : 'open'} className={`flex min-w-0 flex-col ${st.order}`}>
             <div
               className={`flex items-center gap-4 rounded-2xl border p-4 sm:block sm:rounded-b-none sm:border-b-0 sm:p-5 sm:text-center ${
                 e ? st.card : 'border-dashed border-white/20 bg-white/[0.04]'
@@ -124,7 +121,7 @@ function Podium({ slots, loading }: { slots: Slot[]; loading: boolean }) {
                 {e ? (
                   <Avatar entry={e} className="size-14 sm:size-20" />
                 ) : (
-                  <span className={`block size-14 rounded-full bg-white/10 sm:size-20 ${loading ? 'animate-pulse' : ''}`} />
+                  <span className="block size-14 rounded-full bg-white/10 sm:size-20" />
                 )}
                 <span
                   className={`absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-2 border-[#0b1a12] font-mono text-sm font-medium ${
@@ -141,10 +138,10 @@ function Podium({ slots, loading }: { slots: Slot[]; loading: boolean }) {
                   <span className="block text-sm text-muted sm:mt-1">{e.count}x traktir</span>
                 </span>
               ) : (
-                <span className={`flex min-w-0 flex-1 flex-col gap-2 sm:mt-4 sm:items-center ${loading ? 'animate-pulse' : ''}`}>
+                <span className="flex min-w-0 flex-1 flex-col gap-2 sm:mt-4 sm:items-center">
                   <span className={`${bar} h-4 w-full max-w-28`} />
                   <span className={`${bar} h-4 w-3/4 max-w-20`} />
-                  <OpenLabel loading={loading} />
+                  <OpenLabel />
                 </span>
               )}
             </div>
@@ -156,16 +153,16 @@ function Podium({ slots, loading }: { slots: Slot[]; loading: boolean }) {
   )
 }
 
-function Board({ items, loading = false }: { items: TraktirEntry[]; loading?: boolean }) {
+function Board({ items }: { items: TraktirEntry[] }) {
   const slots = slotsFrom(items)
   return (
-    <div aria-busy={loading || undefined}>
-      <Podium slots={slots.slice(0, 3)} loading={loading} />
+    <div>
+      <Podium slots={slots.slice(0, 3)} />
       <ol data-testid="traktir-list" start={4} className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
         {slots.slice(3).map(({ rank, entry: e }) => (
           <li
             key={rank}
-            data-slot={e ? 'filled' : loading ? 'loading' : 'open'}
+            data-slot={e ? 'filled' : 'open'}
             className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3.5 sm:gap-4 sm:p-4 ${
               e ? 'border-white/10 bg-white/[0.06]' : 'border-dashed border-white/15 bg-white/[0.03]'
             }`}
@@ -174,7 +171,7 @@ function Board({ items, loading = false }: { items: TraktirEntry[]; loading?: bo
             {e ? (
               <Avatar entry={e} className="size-11" />
             ) : (
-              <span className={`block size-11 shrink-0 rounded-full bg-white/10 ${loading ? 'animate-pulse' : ''}`} />
+              <span className="block size-11 shrink-0 rounded-full bg-white/10" />
             )}
             {e ? (
               <span className="min-w-0 flex-1">
@@ -184,12 +181,12 @@ function Board({ items, loading = false }: { items: TraktirEntry[]; loading?: bo
                 </span>
               </span>
             ) : (
-              <span className={`flex min-w-0 flex-1 items-center justify-between gap-3 ${loading ? 'animate-pulse' : ''}`}>
+              <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
                 <span className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className={`${bar} h-3.5 w-full max-w-28`} />
                   <span className={`${bar} h-3 w-3/4 max-w-20`} />
                 </span>
-                <OpenLabel loading={loading} />
+                <OpenLabel />
               </span>
             )}
           </li>
@@ -199,31 +196,16 @@ function Board({ items, loading = false }: { items: TraktirEntry[]; loading?: bo
   )
 }
 
-export function TraktirLeaderboard() {
-  const { state, data, reload } = useRemote(() => getTraktir(10), { isEmpty: (d) => d.items.length === 0 })
-
-  let body: React.ReactNode
-  if (state === 'success' && data) {
-    body = <Board items={data.items} />
-  } else if (state === 'empty') {
-    body = (
+export function TraktirLeaderboard({ data }: { data: Traktir }) {
+  const body =
+    data.items.length > 0 ? (
+      <Board items={data.items} />
+    ) : (
       <>
         <p className="mx-auto mb-8 max-w-prose text-center text-lg">Belum ada traktir yang tercatat. Mau jadi yang pertama?</p>
         <Board items={[]} />
       </>
     )
-  } else if (state === 'error') {
-    body = <SectionState state="error" errorText="Leaderboard belum bisa dimuat." onRetry={reload} />
-  } else {
-    body = (
-      <>
-        <p role="status" className="sr-only">
-          Memuat leaderboard
-        </p>
-        <Board items={[]} loading />
-      </>
-    )
-  }
 
   return (
     <section id="traktir" aria-labelledby="traktir-title" data-theme="dark" className="traktir-ground relative overflow-clip text-text">

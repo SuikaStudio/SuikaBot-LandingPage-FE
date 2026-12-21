@@ -10,6 +10,7 @@ import { TraktirLeaderboard } from '@/components/home/TraktirLeaderboard'
 import { Hero } from '@/components/hero/Hero'
 import { Deferred } from '@/components/ui/Deferred'
 import { openGraphFor } from '@/lib/seo'
+import { getSiteData } from '@/lib/site-data'
 
 export const metadata: Metadata = {
   description: 'SuikaBot, bot WhatsApp dari Suika Studio untuk chat pribadi dan grup: buat stiker, unduh video, dan lainnya.',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 }
 
 export default function Home() {
+  const site = getSiteData()
   const jsonLd = JSON.stringify(faqJsonLd(faqItems)).replace(/</g, '\\u003c')
   return (
     <>
@@ -33,10 +35,10 @@ export default function Home() {
         <Stats />
       </Deferred>
       <Deferred>
-        <Testimonials />
+        <Testimonials items={site.testimonials} />
       </Deferred>
       <Deferred>
-        <TraktirLeaderboard />
+        <TraktirLeaderboard data={site.traktir} />
       </Deferred>
       <Deferred>
         <BotSummary />

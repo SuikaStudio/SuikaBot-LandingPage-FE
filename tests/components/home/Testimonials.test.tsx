@@ -4,9 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BotList, Testimonial } from '@/lib/api/types'
 import { resetBotCache } from '@/components/cta/useChatOpener'
 
-const getTestimonials = vi.fn<() => Promise<Testimonial[]>>()
 const getBots = vi.fn<() => Promise<BotList>>()
-vi.mock('@/lib/api/client', () => ({ getTestimonials: () => getTestimonials(), getBots: () => getBots() }))
+vi.mock('@/lib/api/client', () => ({ getBots: () => getBots() }))
 vi.mock('@/lib/track', () => ({ track: vi.fn() }))
 
 import { Testimonials } from '@/components/home/Testimonials'
@@ -31,7 +30,6 @@ function stubMedia({ reduce, tall = false }: { reduce: boolean; tall?: boolean }
 }
 
 beforeEach(() => {
-  getTestimonials.mockReset()
   getBots.mockReset()
   getBots.mockResolvedValue(online)
   resetBotCache()
@@ -43,22 +41,20 @@ afterEach(() => {
 
 describe('Testimonials', () => {
   it('shows the invitation and opens chat with .feedback when empty', async () => {
-    getTestimonials.mockResolvedValue([])
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
-    render(<Testimonials />)
+    render(<Testimonials items={[]} />)
     expect(
-      await screen.findByText('Kirim .feedback di SuikaBot, pesan terpilih bisa tampil di sini.'),
+      screen.getByText('Kirim .feedback di SuikaBot, pesan terpilih bisa tampil di sini.'),
     ).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Kirim feedback' }))
     await vi.waitFor(() => expect(open).toHaveBeenCalled())
     expect(open.mock.calls[0][0]).toBe('https://wa.me/628111?text=.feedback%20')
   })
 
-  it('shows name, label and message, with a pause control for the moving rows', async () => {
+  it('shows name, label and message in the first render, with a pause control for the moving rows', async () => {
     stubMedia({ reduce: false })
-    getTestimonials.mockResolvedValue([t('1', 'Rani'), t('2', 'Budi')])
-    render(<Testimonials />)
-    expect((await screen.findAllByText('Rani')).length).toBeGreaterThan(0)
+    render(<Testimonials items={[t('1', 'Rani'), t('2', 'Budi')]} />)
+    expect(screen.getAllByText('Rani').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Pengguna grup').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Pesan dari Rani').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: 'Jeda testimoni' }))
@@ -66,51 +62,37 @@ describe('Testimonials', () => {
     expect(document.querySelector('.tm-wall')).toHaveAttribute('data-paused', 'true')
   })
 
-  it('keeps the loop copy away from screen readers so each message is read once', async () => {
+  it('has no loading or error state', () => {
+    render(<Testimonials items={[t('1', 'Rani')]} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('keeps the loop copy away from screen readers so each message is read once', () => {
     stubMedia({ reduce: false })
-    getTestimonials.mockResolvedValue([t('1', 'Rani'), t('2', 'Budi'), t('3', 'Sari')])
-    render(<Testimonials />)
-    const all = await screen.findAllByText('Pesan dari Rani')
+    render(<Testimonials items={[t('1', 'Rani'), t('2', 'Budi'), t('3', 'Sari')]} />)
+    const all = screen.getAllByText('Pesan dari Rani')
     expect(all).toHaveLength(2)
     expect(all.filter((el) => !el.closest('[aria-hidden="true"]'))).toHaveLength(1)
   })
 
-  it('shows still, scrollable rows without a loop or pause button under reduced motion', async () => {
+  it('shows still, scrollable rows without a loop or pause button under reduced motion', () => {
     stubMedia({ reduce: true })
-    getTestimonials.mockResolvedValue([t('1', 'Rani'), t('2', 'Budi')])
-    render(<Testimonials />)
-    expect(await screen.findAllByText('Pesan dari Rani')).toHaveLength(1)
+    render(<Testimonials items={[t('1', 'Rani'), t('2', 'Budi')]} />)
+    expect(screen.getAllByText('Pesan dari Rani')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Jeda testimoni' })).toBeNull()
   })
 
-  it('uses two rows, and a third on tall portrait screens', async () => {
+  it('uses two rows, and a third on tall portrait screens', () => {
     const items = [t('1', 'A'), t('2', 'B'), t('3', 'C'), t('4', 'D'), t('5', 'E'), t('6', 'F')]
     stubMedia({ reduce: false })
-    getTestimonials.mockResolvedValue(items)
-    const { unmount } = render(<Testimonials />)
-    await screen.findAllByText('Pesan dari A')
+    const { unmount } = render(<Testimonials items={items} />)
     expect(document.querySelectorAll('.tm-row')).toHaveLength(2)
     unmount()
 
     stubMedia({ reduce: false, tall: true })
-    render(<Testimonials />)
-    await screen.findAllByText('Pesan dari A')
+    render(<Testimonials items={items} />)
     const rows = [...document.querySelectorAll('.tm-row')]
     expect(rows.map((row) => row.getAttribute('data-dir'))).toEqual(['left', 'right', 'left'])
-  })
-
-  it('shows a skeleton while loading', () => {
-    getTestimonials.mockReturnValue(new Promise(() => {}))
-    render(<Testimonials />)
-    expect(screen.getByRole('status')).toHaveTextContent('Memuat testimoni')
-  })
-
-  it('shows the error state with retry', async () => {
-    getTestimonials.mockRejectedValue(new Error('x'))
-    render(<Testimonials />)
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
-    getTestimonials.mockResolvedValue([t('1', 'Rani')])
-    await userEvent.click(screen.getByRole('button', { name: 'Coba lagi' }))
-    expect((await screen.findAllByText('Rani')).length).toBeGreaterThan(0)
   })
 })
