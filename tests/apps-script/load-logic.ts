@@ -10,6 +10,24 @@ export interface Testimonial {
   created_at: string
 }
 
+export interface TraktirItem {
+  rank: number
+  name: string
+  total_amount: number
+  count: number
+}
+
+export interface Traktir {
+  updated_at: string
+  items: TraktirItem[]
+}
+
+export interface SitePayload {
+  published_at: string
+  testimonials: Testimonial[]
+  traktir: Traktir
+}
+
 export interface LogicApi {
   rowsToObjects(values: unknown[][] | undefined): Record<string, unknown>[]
   cellText(v: unknown): string
@@ -17,6 +35,11 @@ export interface LogicApi {
   shortHash(s: string): string
   shortenName(raw: string): string
   buildTestimonials(v1Values: unknown[][], v2Values: unknown[][], limit?: number): Testimonial[]
+  normalizePhone(v: unknown): string
+  buildTraktir(values: unknown[][], nowIso: string, limit?: number): Traktir
+  buildPayload(v1: unknown[][], v2: unknown[][], traktir: unknown[][], nowIso: string): SitePayload
+  findPersonalData(payload: SitePayload): string[]
+  escapeHtml(s: string): string
 }
 
 // Results come from another realm: compare them after JSON.parse(JSON.stringify(x)).

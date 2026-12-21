@@ -131,3 +131,93 @@ function buildTestimonials(v1Values, v2Values, limit) {
   });
   return items.slice(0, max);
 }
+
+function normalizePhone(v) {
+  var digits = cellText(v).replace(/\D/g, '');
+  return digits.charAt(0) === '0' ? '62' + digits.slice(1) : digits;
+}
+
+function parseAmount(v) {
+  if (typeof v === 'number') return isFinite(v) && v > 0 ? v : null;
+  var s = cellText(v);
+  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  var n = Number(s);
+  return n > 0 ? n : null;
+}
+
+function isChecked(v) {
+  return v === true || cellText(v).toLowerCase() === 'true';
+}
+
+function isAnonymous(name) {
+  return name.toLowerCase() === 'anonim';
+}
+
+function buildTraktir(values, nowIso, limit) {
+  var max = limit === undefined ? 10 : limit;
+  var groups = {};
+
+  rowsToObjects(values).forEach(function (row) {
+    if (cellText(row['Status']).toLowerCase() !== 'settlement') return;
+    if (isChecked(row['Sembunyikan'])) return;
+    var phone = normalizePhone(row['Phone']);
+    var amount = parseAmount(row['Amount']);
+    if (phone === '' || amount === null) return;
+    var at = toIso(row['createdAt']) || '';
+    var g = groups[phone] || (groups[phone] = { total: 0, count: 0, last: '', custom: '', customAt: null, real: '', realAt: null });
+    g.total += amount;
+    g.count += 1;
+    if (at > g.last) g.last = at;
+
+    var custom = cellText(row['NamaTampil']);
+    if (custom !== '' && (g.customAt === null || at >= g.customAt)) { g.custom = custom; g.customAt = at; }
+    var nama = cellText(row['Nama']);
+    if (nama !== '' && !isAnonymous(nama) && (g.realAt === null || at >= g.realAt)) { g.real = nama; g.realAt = at; }
+  });
+
+  var list = Object.keys(groups).map(function (phone) {
+    var g = groups[phone];
+    return { name: g.custom || g.real || 'Anonim', total_amount: g.total, count: g.count, last: g.last };
+  });
+  list.sort(function (a, b) {
+    if (a.total_amount !== b.total_amount) return b.total_amount - a.total_amount;
+    return a.last < b.last ? -1 : a.last > b.last ? 1 : 0;
+  });
+
+  return {
+    updated_at: nowIso,
+    items: list.slice(0, max).map(function (g, i) {
+      return { rank: i + 1, name: g.name, total_amount: g.total_amount, count: g.count };
+    })
+  };
+}
+
+function buildPayload(v1, v2, traktir, nowIso) {
+  return {
+    published_at: nowIso,
+    testimonials: buildTestimonials(v1, v2),
+    traktir: buildTraktir(traktir, nowIso)
+  };
+}
+
+// Returns the offending strings so the publish dialog can show them.
+function findPersonalData(payload) {
+  var phone = /(\+?62|0)\s?8[\d\s-]{7,}/;
+  var waId = /@(c|g)\.us/;
+  var found = [];
+  function check(s) {
+    if (typeof s === 'string' && (phone.test(s) || waId.test(s))) found.push(s);
+  }
+  payload.testimonials.forEach(function (t) { check(t.name); check(t.message); });
+  payload.traktir.items.forEach(function (t) { check(t.name); });
+  return found;
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
