@@ -25,3 +25,4 @@ export type Command = {
 }
 export type CommandCategory = { id: string; name: string; description: string | null }
 export type CommandsData = { updated_at: string | null; categories: CommandCategory[]; commands: Command[] }
+export type SiteData = { published_at: string | null; testimonials: Testimonial[]; traktir: Traktir }

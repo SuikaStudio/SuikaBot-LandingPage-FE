@@ -2,7 +2,7 @@ import { toWaNumber } from '@/lib/bots'
 import { ApiError } from './http'
 import type {
   Bot, BotList, Command, CommandCategory, CommandMode, CommandOption, CommandsData,
-  Identities, Testimonial, Traktir, TraktirEntry,
+  Identities, SiteData, Testimonial, Traktir, TraktirEntry,
 } from './types'
 
 type Obj = Record<string, unknown>
@@ -149,5 +149,17 @@ export function parseCommands(json: unknown): CommandsData {
     updated_at: strOrNull(data.updated_at),
     categories,
     commands: data.commands.map(parseCommand).filter((c): c is Command => c !== null),
+  }
+}
+
+export function parseSiteData(json: unknown): SiteData {
+  if (!isObj(json)) return shape('site data root')
+  const root = isObj(json.data) ? json.data : json
+  if (!Array.isArray(root.testimonials)) return shape('site data testimonials')
+  if (!isObj(root.traktir)) return shape('site data traktir')
+  return {
+    published_at: strOrNull(root.published_at),
+    testimonials: parseTestimonials({ data: root.testimonials }),
+    traktir: parseTraktir({ data: root.traktir }),
   }
 }

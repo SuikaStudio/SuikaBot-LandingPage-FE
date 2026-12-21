@@ -2,11 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { OpenChatButton } from '@/components/cta/OpenChatButton'
-import { SectionState } from '@/components/ui/SectionState'
-import { getTestimonials } from '@/lib/api/client'
 import type { Testimonial } from '@/lib/api/types'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
-import { useRemote } from '@/lib/hooks/useRemote'
 
 const FEEDBACK_TEXT = 'Kirim .feedback di SuikaBot, pesan terpilih bisa tampil di sini.'
 // Roughly how long one row takes to travel its own length, per card in it.
@@ -108,26 +105,7 @@ function Wall({ items, paused }: { items: Testimonial[]; paused: boolean }) {
   )
 }
 
-function Skeleton() {
-  const rowCount = useRowCount()
-  return (
-    <div className="flex flex-col gap-4 overflow-hidden px-4">
-      <p role="status" className="sr-only">
-        Memuat testimoni
-      </p>
-      {Array.from({ length: rowCount }, (_, r) => r).map((r) => (
-        <div key={r} className={`flex gap-4 ${r % 2 ? 'pl-16' : ''}`}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-40 w-72 shrink-0 animate-pulse rounded-3xl border border-line bg-surface-2" />
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-export function Testimonials() {
-  const { state, data, reload } = useRemote(getTestimonials, { isEmpty: (d) => d.length === 0 })
+export function Testimonials({ items }: { items: Testimonial[] }) {
   const ref = useRef<HTMLElement>(null)
   const [inView, setInView] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -150,24 +128,14 @@ export function Testimonials() {
     return () => io.disconnect()
   }, [])
 
-  let body: React.ReactNode
-  if (state === 'success' && data) {
-    body = <Wall items={data} paused={paused} />
-  } else if (state === 'empty') {
-    body = (
+  const body =
+    items.length > 0 ? (
+      <Wall items={items} paused={paused} />
+    ) : (
       <div className="mx-auto max-w-xl px-4">
         <p className="rounded-3xl border border-line bg-surface-2 p-6 text-center text-lg">{FEEDBACK_TEXT}</p>
       </div>
     )
-  } else if (state === 'error') {
-    body = (
-      <div className="mx-auto max-w-xl px-4">
-        <SectionState state="error" errorText="Testimoni belum bisa dimuat." onRetry={reload} />
-      </div>
-    )
-  } else {
-    body = <Skeleton />
-  }
 
   return (
     <section
@@ -187,7 +155,7 @@ export function Testimonials() {
       {body}
       <div className="tm-head mt-8 flex flex-wrap items-center justify-center gap-3 px-4">
         <OpenChatButton text=".feedback " label="Kirim feedback" location="testimonials" />
-        {state === 'success' && !reduced ? (
+        {items.length > 0 && !reduced ? (
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}

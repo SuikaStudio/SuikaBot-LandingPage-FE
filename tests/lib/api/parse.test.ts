@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/lib/api/http'
-import { parseBots, parseCommands, parseIdentities, parseTestimonials, parseTraktir } from '@/lib/api/parse'
+import { parseBots, parseCommands, parseIdentities, parseSiteData, parseTestimonials, parseTraktir } from '@/lib/api/parse'
 
 const bot = (id: string, extra = {}) => ({ name: 'B' + id, status: true, reason: null, bot_id: id, created_at: 'x', ...extra })
 const shapeErr = (fn: () => unknown) => {
@@ -97,5 +97,28 @@ describe('parseTestimonials', () => {
   })
   it('throws shape when data is not an array', () => {
     shapeErr(() => parseTestimonials({ data: null }))
+  })
+})
+
+describe('parseSiteData', () => {
+  const payload = {
+    published_at: '2026-12-22T10:00:00Z',
+    testimonials: [{ id: 't1', name: 'Contoh Pengguna', label: 'Chat pribadi', message: 'Mantap', created_at: '2026-12-01T00:00:00Z' }],
+    traktir: { updated_at: '2026-12-22T10:00:00Z', items: [{ rank: 1, name: 'Contoh Pengguna', total_amount: 100000, count: 1 }] },
+  }
+
+  it('accepts a direct payload', () => {
+    const d = parseSiteData(payload)
+    expect(d.published_at).toBe('2026-12-22T10:00:00Z')
+    expect(d.testimonials[0].id).toBe('t1')
+    expect(d.traktir.items[0].total_amount).toBe(100000)
+  })
+  it('accepts a payload wrapped in data', () => {
+    expect(parseSiteData({ data: payload }).testimonials).toHaveLength(1)
+  })
+  it('throws on bad shapes', () => {
+    shapeErr(() => parseSiteData('x'))
+    shapeErr(() => parseSiteData({}))
+    shapeErr(() => parseSiteData({ testimonials: 'no', traktir: {} }))
   })
 })
