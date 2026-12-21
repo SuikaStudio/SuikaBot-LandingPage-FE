@@ -49,6 +49,9 @@ jobs:
           echo "$SECRETS_JSON" | jq -r 'to_entries[] | select(.key | startswith("NEXT_PUBLIC_")) | select(.key != "NEXT_PUBLIC_SITE_ENV") | "\(.key)=\(.value)"' >> .env
           echo "NEXT_PUBLIC_SITE_ENV=production" >> .env
 
+      - name: Require SITE_DATA_URL
+        run: test -n "${{ vars.SITE_DATA_URL }}" || { echo "SITE_DATA_URL belum diisi di environment production"; exit 1; }
+
       - name: Build static export
         run: npm run build
 
