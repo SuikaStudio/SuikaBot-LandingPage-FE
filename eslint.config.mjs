@@ -7,7 +7,29 @@ export default defineConfig([
   ...nextTs,
   {
     files: ['apps-script/**/*.js'],
-    languageOptions: { sourceType: 'script' },
+    languageOptions: {
+      sourceType: 'script',
+      globals: Object.fromEntries(
+        [
+          'SpreadsheetApp',
+          'HtmlService',
+          'ContentService',
+          'UrlFetchApp',
+          'PropertiesService',
+          'rowsToObjects',
+          'cellText',
+          'toIso',
+          'shortHash',
+          'shortenName',
+          'buildTestimonials',
+          'normalizePhone',
+          'buildTraktir',
+          'buildPayload',
+          'findPersonalData',
+          'escapeHtml',
+        ].map((name) => [name, 'readonly']),
+      ),
+    },
     rules: {
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
