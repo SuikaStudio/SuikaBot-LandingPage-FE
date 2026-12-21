@@ -110,6 +110,26 @@ describe('buildPayload and findPersonalData', () => {
     }
     expect(plain(L.findPersonalData(p))).toHaveLength(1)
   })
+  it('flags every common phone format, but not plain numbers', () => {
+    const variants = ['+62-812-3456-7890', '0812.3456.7890', '+62.812.3456.7890', '+62 (812) 3456 7890',
+      '+62  812 3456 7890', '0812_3456_7890', '62/812/3456/7890', '8123456789']
+    const mk = (message: string) => ({
+      published_at: '',
+      testimonials: [{ id: '1', name: 'A', label: null, message, created_at: '' }],
+      traktir: { updated_at: '', items: [] },
+    })
+    for (const v of variants) expect(plain(L.findPersonalData(mk(v))), v).toEqual([v])
+    expect(plain(L.findPersonalData(mk('harga 5000 rupiah, 2024')))).toEqual([])
+  })
+
+  it('groups the same donor across numeric, 0 and +62 phone forms', () => {
+    const v = [HEAD,
+      row('sukoi', '', 1000, '2024-01-01 10:00:00'),
+      row('sukoi', '08118104032', 2000, '2024-01-02 10:00:00'),
+      row('sukoi', '+628118104032', 4000, '2024-01-03 10:00:00')]
+    v[1][2] = 8118104032
+    expect(plain(L.buildTraktir(v, NOW)).items).toEqual([{ rank: 1, name: 'sukoi', total_amount: 7000, count: 3 }])
+  })
 })
 
 describe('escapeHtml', () => {

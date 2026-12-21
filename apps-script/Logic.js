@@ -134,7 +134,10 @@ function buildTestimonials(v1Values, v2Values, limit) {
 
 function normalizePhone(v) {
   var digits = cellText(v).replace(/\D/g, '');
-  return digits.charAt(0) === '0' ? '62' + digits.slice(1) : digits;
+  if (digits.charAt(0) === '0') return '62' + digits.slice(1);
+  // Sheets drops the leading 0 of a numeric cell
+  if (digits.charAt(0) === '8') return '62' + digits;
+  return digits;
 }
 
 function parseAmount(v) {
@@ -202,11 +205,12 @@ function buildPayload(v1, v2, traktir, nowIso) {
 
 // Returns the offending strings so the publish dialog can show them.
 function findPersonalData(payload) {
-  var phone = /(\+?62|0)\s?8[\d\s-]{7,}/;
+  // Fail closed: strip separators first so any spacing or punctuation style is caught.
+  var phone = /(\+?62|0)?8\d{8,12}/;
   var waId = /@(c|g)\.us/;
   var found = [];
   function check(s) {
-    if (typeof s === 'string' && (phone.test(s) || waId.test(s))) found.push(s);
+    if (typeof s === 'string' && (phone.test(s.replace(/[\s.\-()\/_]/g, '')) || waId.test(s))) found.push(s);
   }
   payload.testimonials.forEach(function (t) { check(t.name); check(t.message); });
   payload.traktir.items.forEach(function (t) { check(t.name); });
