@@ -85,7 +85,7 @@ GitHub Actions men-deploy ke satu project Cloudflare Pages (`suikabot-landingpag
 
 Isi di GitHub → Settings → Environments:
 
-- **`staging`**: variable `PREVIEW_SITE_URL`; secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PROJECT_NAME`
+- **`staging`**: variable `PREVIEW_SITE_URL`, `SITE_DATA_URL`; secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PROJECT_NAME`
 - **`production`**: variable `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `SITE_DATA_URL`, `NEXT_PUBLIC_CLARITY_ID` (opsional); secret yang sama
 
 `NEXT_PUBLIC_SITE_ENV` diisi otomatis oleh workflow, jangan diset di GitHub.

@@ -12,6 +12,7 @@ File:
 
 Script membaca kolom dari teks header di baris 1, jadi urutan kolom bebas. Kolom yang belum ada dianggap kosong.
 
+
 Tab Feedback v1 dan Feedback v2:
 
 - `Status`: buat dropdown dengan nilai `Tampil`. Hanya baris `Tampil` yang dipublikasikan.
@@ -20,6 +21,8 @@ Tab Feedback v1 dan Feedback v2:
 Tab Traktir:
 
 - `NamaTampil`: opsional. Nama ini berlaku untuk semua baris donatur yang sama (dikenali dari nomor HP), jadi cukup isi di salah satu baris.
+- Baris dengan `Phone` kosong tidak dihitung.
+- Di tab Traktir ada nilai nyasar di sel I4 (di luar tabel). Hapus dulu sebelum menambah kolom baru, kalau tidak bisa terbaca sebagai nilai `NamaTampil`.
 - `Sembunyikan`: kolom checkbox. Ini berlaku per transaksi, jadi centang semua baris milik donatur kalau ingin menyembunyikannya sepenuhnya.
 
 ## 2. Pasang kode
@@ -28,6 +31,7 @@ Tab Traktir:
 2. Buat dua file script bernama `Logic` dan `Code`, lalu salin isi `Logic.js` dan `Code.js` ke masing-masing.
 3. Buka Project Settings, centang "Show appsscript.json manifest file in editor", lalu ganti isi `appsscript.json` dengan file dari folder ini.
 4. Simpan, muat ulang spreadsheet. Menu SuikaBot muncul di bilah menu.
+5. Pratinjau atau Publikasikan yang pertama meminta otorisasi. Kalau muncul "Google hasn't verified this app", klik Advanced, lalu Go to project (unsafe). Aman, karena ini script milikmu sendiri.
 
 ## 3. Isi GitHub token
 
@@ -36,11 +40,13 @@ Tab Traktir:
 
 Token hanya disimpan di Script Properties. Jangan menaruhnya di sel spreadsheet atau di kode.
 
+Fine-grained token punya masa berlaku. Kalau Publikasikan melaporkan kode 401, buat token baru lalu ganti isi `GITHUB_TOKEN`. Kalau repo dimiliki organisasi, token mungkin perlu disetujui organisasinya dulu.
+
 ## 4. Deploy Web App
 
 1. Klik Deploy, New deployment, pilih tipe Web app.
 2. Execute as: Me. Who has access: Anyone.
-3. Salin URL Web App.
+3. Salin URL Web App, lalu buka di jendela private/incognito. Pastikan yang tampil JSON, itu tanda akses "Anyone" sudah benar.
 4. Di GitHub, buka Settings, Environments, lalu untuk `production` dan `staging` tambahkan variabel `SITE_DATA_URL` berisi URL itu.
 
 Setiap kali kode berubah, deploy ulang lewat Manage deployments, Edit, New version. Dengan begitu URL tetap sama dan `SITE_DATA_URL` tidak perlu diganti.
