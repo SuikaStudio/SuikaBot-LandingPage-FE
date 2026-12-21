@@ -8,7 +8,7 @@ const getBots = vi.fn<() => Promise<BotList>>()
 vi.mock('@/lib/api/client', () => ({ getBots: () => getBots() }))
 vi.mock('@/lib/track', () => ({ track: vi.fn() }))
 
-import { TRAKTIR_COMMAND, TraktirLeaderboard, avatarPlaceholder } from '@/components/home/TraktirLeaderboard'
+import { TRAKTIR_COMMAND, TraktirLeaderboard } from '@/components/home/TraktirLeaderboard'
 
 const entry = (rank: number, name: string, total: number): TraktirEntry => ({
   rank, name, total_amount: total, count: rank,
@@ -74,15 +74,22 @@ describe('TraktirLeaderboard', () => {
     expect(open[0]).toHaveTextContent('Belum ada')
   })
 
-  it('shows the WhatsApp photo when there is one and a placeholder otherwise', () => {
+  it('shows the WhatsApp photo when there is one and a local initial badge otherwise', () => {
     const photo = 'https://pps.whatsapp.net/v/budi.jpg'
     render(<TraktirLeaderboard data={{ updated_at: null, items: [{ ...entry(1, 'budi', 5000), avatar_url: photo }, entry(2, 'sari', 3000)] }} />)
-    const imgs = [...document.querySelectorAll('[data-slot="filled"] img')]
-    expect(imgs[0]).toHaveAttribute('src', photo)
-    expect(imgs[1]).toHaveAttribute('src', avatarPlaceholder('sari'))
-    expect(avatarPlaceholder('sari')).toBe('https://placehold.co/96x96/1a2112/b8d672/png?text=S')
-    // An expired WhatsApp link falls back to the placeholder.
-    fireEvent.error(imgs[0])
-    expect(imgs[0]).toHaveAttribute('src', avatarPlaceholder('budi'))
+    const rows = [...document.querySelectorAll('[data-slot="filled"]')]
+    expect(rows[0].querySelector('img')).toHaveAttribute('src', photo)
+    expect(rows[1].querySelector('img')).toBeNull()
+    const badge = rows[1].querySelector('span[aria-hidden="true"].rounded-full')
+    expect(badge).toHaveTextContent('S')
+    // An expired WhatsApp link falls back to the badge.
+    fireEvent.error(rows[0].querySelector('img')!)
+    expect(rows[0].querySelector('img')).toBeNull()
+    expect(rows[0].querySelector('span[aria-hidden="true"].rounded-full')).toHaveTextContent('B')
+  })
+
+  it('ignores a non-https avatar url', () => {
+    render(<TraktirLeaderboard data={{ updated_at: null, items: [{ ...entry(1, 'budi', 5000), avatar_url: 'http://x.test/a.jpg' }] }} />)
+    expect(document.querySelector('img')).toBeNull()
   })
 })

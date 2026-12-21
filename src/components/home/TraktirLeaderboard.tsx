@@ -48,26 +48,34 @@ function Step({ rank }: { rank: number }) {
 
 const RANKS = 10
 
-// Stand-in until the backend sends a WhatsApp profile photo: the name's initial on the site's colours.
-export function avatarPlaceholder(name: string): string {
-  const initial = name.trim().charAt(0).toUpperCase() || '?'
-  return `https://placehold.co/96x96/1a2112/b8d672/png?text=${encodeURIComponent(initial)}`
+function isHttps(url: string | null | undefined): url is string {
+  return !!url && /^https:\/\//i.test(url)
 }
 
+// No network for the fallback: the initial sits on the site's own colours (decorative, the name is shown as text).
 function Avatar({ entry, className }: { entry: TraktirEntry; className: string }) {
-  const fallback = avatarPlaceholder(entry.name)
-  // WhatsApp photo links can expire, so a failed load swaps to the placeholder instead of a broken image.
-  const [src, setSrc] = useState(entry.avatar_url || fallback)
+  const [failed, setFailed] = useState(false)
+  // WhatsApp photo links can expire, so a failed load swaps to the initial badge instead of a broken image.
+  if (isHttps(entry.avatar_url) && !failed) {
+    return (
+      <Image
+        src={entry.avatar_url}
+        onError={() => setFailed(true)}
+        width={96}
+        height={96}
+        alt=""
+        unoptimized
+        className={`shrink-0 rounded-full border border-white/15 bg-surface-2 object-cover ${className}`}
+      />
+    )
+  }
   return (
-    <Image
-      src={src}
-      onError={() => setSrc(fallback)}
-      width={96}
-      height={96}
-      alt=""
-      unoptimized
-      className={`shrink-0 rounded-full border border-white/15 bg-surface-2 object-cover ${className}`}
-    />
+    <span
+      aria-hidden="true"
+      className={`grid shrink-0 place-items-center rounded-full border border-white/15 bg-[#1a2112] text-lg font-medium text-[#b8d672] ${className}`}
+    >
+      {entry.name.trim().charAt(0).toUpperCase() || '?'}
+    </span>
   )
 }
 const bar = 'block rounded-full bg-white/15'
