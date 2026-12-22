@@ -6,7 +6,7 @@ import { openGraphFor } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'Status Nomor',
-  description: 'Cek nomor SuikaBot yang sedang aktif, versi bot, dan status setiap nomor.',
+  description: 'Cek nomor SuikaBot yang aktif saat ini dan statusnya, lalu langsung chat dari sini.',
   alternates: { canonical: '/status/' },
   openGraph: openGraphFor('/status/'),
 }
