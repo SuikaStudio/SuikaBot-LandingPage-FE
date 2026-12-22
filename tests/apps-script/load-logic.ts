@@ -34,6 +34,7 @@ export interface LogicApi {
   toIso(v: unknown): string | null
   shortHash(s: string): string
   shortenName(raw: string): string
+  isReadableGroupName(name: string): boolean
   buildTestimonials(v1Values: unknown[][], v2Values: unknown[][], limit?: number): Testimonial[]
   normalizePhone(v: unknown): string
   buildTraktir(values: unknown[][], nowIso: string, limit?: number): Traktir

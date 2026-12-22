@@ -17,7 +17,7 @@ Tab Feedback v1 dan Feedback v2:
 
 - `Status`: buat dropdown dengan nilai `Tampil`. Hanya baris `Tampil` yang dipublikasikan.
 - `NamaTampil`: opsional. Kalau diisi, nama ini dipakai menggantikan nama dari pengguna.
-- `NamaGrup`: opsional. Nama grup yang tampil di bawah nama, misalnya "Grup Boboiboy fan's". Kalau kosong, dipakai `groupName` dari `ExtraInfo` (Feedback v2). Kalau dua-duanya kosong, labelnya "Pengguna grup" atau "Chat pribadi". Isi `NamaGrup` juga untuk mengganti nama grup yang kurang pantas.
+- `NamaGrup`: opsional. Nama grup yang tampil di bawah nama, misalnya "Grup Boboiboy fan's". Kalau kosong, dipakai `groupName` dari `ExtraInfo` (Feedback v2). Kalau dua-duanya kosong, labelnya "Pengguna grup" atau "Chat pribadi". Isi `NamaGrup` juga untuk mengganti nama grup yang kurang pantas. Nama grup yang memakai simbol hias atau huruf di luar huruf Latin (misalnya "ꕤ ⸝ chat'ɯıɹɓ") otomatis diganti label bawaan; emoji tetap boleh. Huruf gaya seperti 𝐁 diubah jadi huruf biasa.
 
 Tab Traktir:
 

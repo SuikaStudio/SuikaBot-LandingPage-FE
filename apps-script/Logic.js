@@ -91,6 +91,21 @@ function realText(v) {
   return /^(-|none|null)?$/i.test(s) ? '' : s;
 }
 
+// Group names often use decorative Unicode that reads as noise on the site.
+// Allow Latin letters, digits, common punctuation and emoji; anything else falls back.
+function isReadableGroupName(name) {
+  var s = String(name || '').trim();
+  if ((s.match(/[A-Za-z0-9\u00C0-\u024F]/g) || []).length < 2) return false;
+  var plain = /[A-Za-z0-9\u00C0-\u024F\s'’"#&()\[\].,!?:\/+\-_@*~|]/u;
+  var emoji = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200D\uFE0F\u20E3]/u;
+  return Array.from(s).every(function (ch) { return plain.test(ch) || emoji.test(ch); });
+}
+
+function cleanGroupName(v) {
+  var s = realText(v).normalize('NFKC');
+  return isReadableGroupName(s) ? s : '';
+}
+
 function groupLabel(name) {
   return /^(grup|group)\b/i.test(name) ? name : 'Grup ' + name;
 }
@@ -98,7 +113,7 @@ function groupLabel(name) {
 // NamaGrup lets the owner fill in or rename a group; otherwise use what the bot recorded.
 function labelFor(row, chatId) {
   var info = parseExtraInfo(row['ExtraInfo']);
-  var group = realText(row['NamaGrup']) || realText(info.groupName);
+  var group = cleanGroupName(row['NamaGrup']) || cleanGroupName(info.groupName);
   if (group) return groupLabel(group);
   return labelFromChatId(chatId || (typeof info.chatId === 'string' ? info.chatId : ''));
 }

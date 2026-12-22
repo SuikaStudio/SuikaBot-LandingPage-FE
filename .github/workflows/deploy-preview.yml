@@ -7,6 +7,8 @@ on:
   push:
     branches:
       - dev
+  # Rebuild staging after Publikasikan to check the real data before merging to main.
+  workflow_dispatch:
 
 jobs:
   preview:

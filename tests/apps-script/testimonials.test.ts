@@ -110,6 +110,27 @@ it('group name: NamaGrup column wins, then ExtraInfo groupName, placeholders ign
   })
 })
 
+it('isReadableGroupName keeps plain names with emoji, rejects decorative symbols', () => {
+  for (const ok of ['General (No kajew)', 'jamet limitid😜 [new]', 'RAIDER🔥', "adek' imoettt😸", '2024 (3)', 'Grup terlucu', 'Café & Co.', '👨‍👩‍👧 keluarga']) {
+    expect(L.isReadableGroupName(ok), ok).toBe(true)
+  }
+  for (const bad of ["ꕤ ⸝ chat'ɯıɹɓ", '★彡 Elementol', '࿐ ozu', '~~', '🔥🔥', '']) {
+    expect(L.isReadableGroupName(bad), bad).toBe(false)
+  }
+})
+
+it('decorative group names fall back to the default label; styled letters are normalized', () => {
+  const head = [...V1_HEAD, 'NamaGrup']
+  const row = (msg: string, source: string, grup: string) =>
+    ['#', '2024-10-01 10:00:00', source, 'A', '', msg, '', '', 'Tampil', '', '', grup]
+  const v1 = [head,
+    row('aneh', '120363@g.us', "ꕤ ⸝ chat'ɯıɹɓ"),
+    row('tebal', '120363@g.us', "#1 \u{1D401}oboiboy fan's"),
+    row('pribadi', '6281@c.us', '★彡')]
+  const byMsg = Object.fromEntries(plain(L.buildTestimonials(v1, [])).map((t) => [t.message, t.label]))
+  expect(byMsg).toEqual({ aneh: 'Pengguna grup', tebal: "Grup #1 Boboiboy fan's", pribadi: 'Chat pribadi' })
+})
+
 it('findPersonalData also scans the label', () => {
   const payload = L.buildPayload([], [], [], '2026-01-01T00:00:00.000Z')
   payload.testimonials = [{ id: 'a', name: 'A', label: 'Grup 0812 3456 7890', message: 'halo', created_at: '' }]
