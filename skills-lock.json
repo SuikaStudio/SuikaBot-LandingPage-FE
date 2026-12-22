@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "agent-browser": {
+      "commit": "41afa9d2075f7e1bc14e39c6f9109366ae0bfd7e",
+      "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github"
+    },
+    "discovery-process": {
+      "commit": "837706eb44961c80c651652d7fe6c06dfd10a78c",
+      "computedHash": "aac4c82a3315c1e36f88420a493a1096fcf176bca1f93639ca4e6bb6d0b22f0a",
+      "skillPath": "skills/discovery-process/SKILL.md",
+      "source": "deanpeters/Product-Manager-Skills",
+      "sourceType": "github"
+    },
+    "prd-development": {
+      "commit": "837706eb44961c80c651652d7fe6c06dfd10a78c",
+      "computedHash": "a2a24a5d2bf0e7466cda26ca13347d9088f20ebffdcc1d87ff6ca5952b7fd400",
+      "skillPath": "skills/prd-development/SKILL.md",
+      "source": "deanpeters/Product-Manager-Skills",
+      "sourceType": "github"
+    },
+    "web3d-model-viewer": {
+      "commit": "ac4464c88ea395fc7df938de8db912b81d18c768",
+      "computedHash": "efe9aab2b92ee1591f3b65feafd8dbe4142de0c4a971bc3b9690e2191870c61a",
+      "skillPath": "skills/web3d-model-viewer/SKILL.md",
+      "source": "emiliodominguez/threejs-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
