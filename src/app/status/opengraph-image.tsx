@@ -9,7 +9,7 @@ export default function Image() {
   return renderOg({
     eyebrow: 'Status',
     lines: [{ text: 'Status nomor' }, { text: 'SuikaBot', mark: true }],
-    sub: 'Cek nomor yang sedang aktif, versi bot, dan status setiap nomor.',
+    sub: 'Cek nomor SuikaBot yang aktif saat ini dan statusnya.',
     visual: 'mascot',
   })
 }

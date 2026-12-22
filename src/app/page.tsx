@@ -13,7 +13,8 @@ import { openGraphFor } from '@/lib/seo'
 import { getSiteData } from '@/lib/site-data'
 
 export const metadata: Metadata = {
-  description: 'SuikaBot, bot WhatsApp dari Suika Studio untuk chat pribadi dan grup: buat stiker, unduh video, dan lainnya.',
+  description:
+    'SuikaBot, bot WhatsApp dari Suika Studio yang bikin harimu lebih seru. Chat kapan saja, sendirian atau bareng grup: bikin stiker, unduh video, dan lainnya.',
   alternates: { canonical: '/' },
   openGraph: openGraphFor('/'),
 }
