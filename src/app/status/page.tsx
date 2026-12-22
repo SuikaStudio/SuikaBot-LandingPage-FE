@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { StatusBoard } from '@/components/status/StatusBoard'
+import { config } from '@/lib/config'
 import { links } from '@/lib/links'
 import { openGraphFor } from '@/lib/seo'
 
@@ -19,7 +20,9 @@ export default function StatusPage() {
             <p className="mb-2 font-mono text-xs uppercase tracking-[0.06em] text-green-text">Status</p>
             <h1 className="mb-2 text-4xl font-medium tracking-tight sm:text-5xl">Status nomor</h1>
             <p className="mb-6 max-w-xl text-muted">
-              Daftar nomor SuikaBot beserta statusnya. Data diperbarui otomatis tiap 60 detik saat tab terlihat.
+              {config.apiUrl
+                ? 'Daftar nomor SuikaBot beserta statusnya. Data diperbarui otomatis tiap 60 detik saat tab terlihat.'
+                : 'Nomor SuikaBot yang aktif saat ini. Kalau nomornya berganti, daftar ini ikut diperbarui.'}
             </p>
           </>
         }

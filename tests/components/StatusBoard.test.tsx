@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot, BotList } from '@/lib/api/types'
 
 const getBots = vi.fn<() => Promise<BotList>>()
@@ -31,10 +31,20 @@ beforeEach(() => {
   track.mockReset()
   vi.stubGlobal('open', vi.fn())
 })
+afterEach(() => vi.unstubAllEnvs())
 
 const card = (name: string) => screen.getByRole('listitem', { name })
 
 describe('StatusBoard', () => {
+  it('without an API hides the refresh time and the reload button', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
+    getBots.mockResolvedValue(data)
+    render(<StatusBoard />)
+    expect(await screen.findByRole('listitem', { name: 'Suika 1' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Muat ulang' })).toBeNull()
+    expect(screen.queryByText(/Diperbarui pukul/)).toBeNull()
+  })
+
   it('shows state text, masked number, reason, version, main label', async () => {
     getBots.mockResolvedValue(data)
     const { container } = render(<StatusBoard />)

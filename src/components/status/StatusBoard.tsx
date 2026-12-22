@@ -5,6 +5,7 @@ import { useId } from 'react'
 import { logo } from '@/lib/brand'
 import { getBots } from '@/lib/api/client'
 import type { Bot } from '@/lib/api/types'
+import { config } from '@/lib/config'
 import { botState, maskPhone, toWaNumber, waLink, type BotState } from '@/lib/bots'
 import { useRemote } from '@/lib/hooks/useRemote'
 import { links } from '@/lib/links'
@@ -145,8 +146,10 @@ function Summary({ list }: { list: Bot[] }) {
 export function StatusBoard({ intro }: { intro?: React.ReactNode }) {
   const { state, data, reload, loadedAt, error } = useRemote(getBots, {
     isEmpty: (d) => d.list.length === 0,
-    refreshMs: 60000,
+    // Without the API the list is fixed, so there is nothing to refresh.
+    refreshMs: config.apiUrl ? 60000 : undefined,
   })
+  const live = Boolean(config.apiUrl)
 
   const activeId = data?.active ? toWaNumber(data.active.bot_id) : null
   const time = loadedAt ? `${pad(loadedAt.getHours())}.${pad(loadedAt.getMinutes())}` : null
@@ -160,19 +163,21 @@ export function StatusBoard({ intro }: { intro?: React.ReactNode }) {
           {state === 'success' && data ? <Summary list={data.list} /> : null}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
             {data?.version ? <p>Versi bot: <span className="font-mono text-text">{data.version}</span></p> : null}
-            {time ? <p>Diperbarui pukul {time}</p> : null}
+            {live && time ? <p>Diperbarui pukul {time}</p> : null}
             {error && data ? (
               <p role="status" aria-live="polite" className="text-text">
                 Gagal memperbarui, menampilkan data terakhir.
               </p>
             ) : null}
-            <button
-              type="button"
-              onClick={reload}
-              className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 font-medium text-green-text hover:bg-surface-2"
-            >
-              Muat ulang
-            </button>
+            {live ? (
+              <button
+                type="button"
+                onClick={reload}
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 font-medium text-green-text hover:bg-surface-2"
+              >
+                Muat ulang
+              </button>
+            ) : null}
           </div>
         </div>
         <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-[220px] md:block">
