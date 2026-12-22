@@ -1,6 +1,14 @@
-import type { Bot } from '@/lib/api/types'
+import type { Bot, BotList } from '@/lib/api/types'
 
 export type BotState = 'online' | 'offline' | 'banned' | 'backup'
+
+// The one active bot. Used for chat buttons and bot lists while there is no API to report live status.
+export const FIXED_BOT_ID = '6285117846646'
+
+export function fixedBots(): BotList {
+  const bot: Bot = { name: 'SuikaBot-1', status: true, reason: null, bot_id: FIXED_BOT_ID, created_at: '2026-01-01T00:00:00Z' }
+  return { list: [bot], active: bot, version: null }
+}
 
 export function toWaNumber(botId: string): string {
   return botId.split(/[:@]/)[0].replace(/\D/g, '')

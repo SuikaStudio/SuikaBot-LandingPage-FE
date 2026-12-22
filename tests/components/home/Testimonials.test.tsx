@@ -35,6 +35,7 @@ beforeEach(() => {
   resetBotCache()
 })
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
   window.matchMedia = originalMatch
 })
@@ -49,6 +50,15 @@ describe('Testimonials', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Kirim feedback' }))
     await vi.waitFor(() => expect(open).toHaveBeenCalled())
     expect(open.mock.calls[0][0]).toBe('https://wa.me/628111?text=.feedback%20')
+  })
+
+  it('without an API opens the fixed bot number right away', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    render(<Testimonials items={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Kirim feedback' }))
+    expect(getBots).not.toHaveBeenCalled()
+    expect(open.mock.calls[0][0]).toBe('https://wa.me/6285117846646?text=.feedback%20')
   })
 
   it('shows name, label and message in the first render, with a pause control for the moving rows', async () => {

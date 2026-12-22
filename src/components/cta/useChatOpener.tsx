@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBots } from '@/lib/api/client'
 import type { BotList } from '@/lib/api/types'
 import type { NoBotReason } from './NoBotDialog'
-import { pickOnlineBot, waLink } from '@/lib/bots'
+import { FIXED_BOT_ID, pickOnlineBot, waLink } from '@/lib/bots'
+import { config } from '@/lib/config'
 import { track, type ChatEvent } from '@/lib/track'
 
 const WAIT_MS = 3000
@@ -58,10 +59,15 @@ export function useChatOpener(opts: {
   const { text, location, event = 'chat_cta_click' } = opts
 
   useEffect(() => {
-    void loadBots().catch(() => {})
+    if (config.apiUrl) void loadBots().catch(() => {})
   }, [])
 
   const onClick = useCallback(async () => {
+    if (!config.apiUrl) {
+      window.open(waLink(FIXED_BOT_ID, text), '_blank', 'noopener')
+      track(event, { location, result: 'opened' })
+      return
+    }
     if (busy.current) return
     busy.current = true
     setPending(true)

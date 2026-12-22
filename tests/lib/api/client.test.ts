@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getBots, getCommands } from '@/lib/api/client'
-import { ApiError, fetchJson } from '@/lib/api/http'
+import { fetchJson } from '@/lib/api/http'
 
 const res = (status: number, body: unknown = {}) =>
   ({ ok: status >= 200 && status < 300, status, json: async () => body }) as Response
@@ -17,22 +17,17 @@ afterEach(() => {
 })
 
 describe('client', () => {
-  it('getBots with no apiUrl in production throws ApiError and never fetches or mocks', async () => {
+  it.each(['production', 'preview'])('getBots with no apiUrl (%s) lists only SuikaBot-1 and never fetches', async (env) => {
     vi.stubEnv('NEXT_PUBLIC_API_URL', '')
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', env)
     const f = vi.fn()
     vi.stubGlobal('fetch', f)
-    await expect(getBots()).rejects.toBeInstanceOf(ApiError)
+    const bots = await getBots()
+    expect(bots.list).toEqual([
+      { name: 'SuikaBot-1', status: true, reason: null, bot_id: '6285117846646', created_at: '2026-01-01T00:00:00Z' },
+    ])
+    expect(bots.active?.bot_id).toBe('6285117846646')
     expect(f).not.toHaveBeenCalled()
-  })
-  it('getBots with no apiUrl on a staging build uses mock', async () => {
-    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
-    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'preview')
-    expect((await getBots()).list.length).toBeGreaterThan(0)
-  })
-  it('getBots with no apiUrl in dev uses mock', async () => {
-    vi.stubEnv('NEXT_PUBLIC_API_URL', '')
-    vi.stubEnv('NODE_ENV', 'development')
-    expect((await getBots()).list.length).toBeGreaterThan(0)
   })
   it('getCommands throws shape on unexpected 200 body', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(res(200, { data: null })))
