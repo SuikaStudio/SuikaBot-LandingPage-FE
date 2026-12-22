@@ -48,7 +48,7 @@ function Card({ t, delay, tilt }: { t: Testimonial; delay: number; tilt: number 
         </span>
         <span className="min-w-0 leading-tight">
           <span className="block truncate font-medium">{t.name}</span>
-          {t.label ? <span className={`block font-mono text-[0.6875rem] uppercase ${look.meta}`}>{t.label}</span> : null}
+          {t.label ? <span className={`block truncate font-mono text-[0.6875rem] uppercase ${look.meta}`}>{t.label}</span> : null}
         </span>
       </figcaption>
     </figure>

@@ -79,13 +79,28 @@ function labelFromChatId(chatId) {
   return null;
 }
 
-function labelV2(extraInfo) {
+function parseExtraInfo(extraInfo) {
   var info;
-  try { info = JSON.parse(cellText(extraInfo)); } catch (e) { return null; }
-  if (!info || typeof info !== 'object') return null;
-  var chatId = typeof info.chatId === 'string' ? info.chatId : '';
-  if (info.groupName) return LABEL_GROUP;
-  return labelFromChatId(chatId);
+  try { info = JSON.parse(cellText(extraInfo)); } catch (e) { return {}; }
+  return info && typeof info === 'object' ? info : {};
+}
+
+// The bot writes "-" or "None" into empty cells.
+function realText(v) {
+  var s = cellText(v);
+  return /^(-|none|null)?$/i.test(s) ? '' : s;
+}
+
+function groupLabel(name) {
+  return /^(grup|group)\b/i.test(name) ? name : 'Grup ' + name;
+}
+
+// NamaGrup lets the owner fill in or rename a group; otherwise use what the bot recorded.
+function labelFor(row, chatId) {
+  var info = parseExtraInfo(row['ExtraInfo']);
+  var group = realText(row['NamaGrup']) || realText(info.groupName);
+  if (group) return groupLabel(group);
+  return labelFromChatId(chatId || (typeof info.chatId === 'string' ? info.chatId : ''));
 }
 
 function displayName(row) {
@@ -105,7 +120,7 @@ function buildTestimonials(v1Values, v2Values, limit) {
     items.push({
       id: 'v1_' + shortHash(time + '|' + source + '|' + message),
       name: displayName(row),
-      label: labelFromChatId(source),
+      label: labelFor(row, source),
       message: message,
       created_at: toIso(row['Time']) || ''
     });
@@ -119,7 +134,7 @@ function buildTestimonials(v1Values, v2Values, limit) {
     items.push({
       id: rowId,
       name: displayName(row),
-      label: labelV2(row['ExtraInfo']),
+      label: labelFor(row, ''),
       message: message,
       created_at: toIso(row['Time']) || ''
     });
@@ -214,7 +229,7 @@ function findPersonalData(payload) {
   function check(s) {
     if (typeof s === 'string' && (phone.test(s.replace(/[\s.\-()\/_]/g, '')) || waId.test(s))) found.push(s);
   }
-  payload.testimonials.forEach(function (t) { check(t.id); check(t.name); check(t.message); });
+  payload.testimonials.forEach(function (t) { check(t.id); check(t.name); check(t.label); check(t.message); });
   payload.traktir.items.forEach(function (t) { check(t.name); });
   return found;
 }

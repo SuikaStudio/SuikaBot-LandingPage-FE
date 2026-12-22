@@ -58,7 +58,7 @@ it('keeps only Tampil rows from v1 and v2, newest first, without personal data',
     ['qiaCOYa7', '2025-04-20T12:52:40.300Z', 'SUIKA_BOT', 'Subhan S', '', '+62814', 'mantap', '{"chatId":"1203@g.us","groupName":"suika tess"}', 'None', 'Tampil', '', 'Subhan']]
   const out = plain(L.buildTestimonials(v1, v2))
   expect(out).toEqual([
-    { id: 'qiaCOYa7', name: 'Subhan', label: 'Pengguna grup', message: 'mantap', created_at: '2025-04-20T12:52:40.300Z' },
+    { id: 'qiaCOYa7', name: 'Subhan', label: 'Grup suika tess', message: 'mantap', created_at: '2025-04-20T12:52:40.300Z' },
     { id: `v1_${L.shortHash('2024-10-01 18:38:10|120363@g.us|bot keren')}`, name: 'Gabriel N.', label: 'Pengguna grup', message: 'bot keren', created_at: '2024-10-01T11:38:10.000Z' },
   ])
   expect(JSON.stringify(out)).not.toMatch(/62812|@g\.us|@c\.us/)
@@ -79,6 +79,41 @@ it('labels: @c.us is Chat pribadi, unknown source is null', () => {
     'msg e2': 'Chat pribadi',
     'msg e3': null,
   })
+})
+
+it('group name: NamaGrup column wins, then ExtraInfo groupName, placeholders ignored', () => {
+  const head = [...V1_HEAD, 'NamaGrup']
+  const v1Row = (msg: string, extra: string, grup: string) =>
+    ['#', '2024-10-01 10:00:00', '120363@g.us', 'A', '', msg, extra, '', 'Tampil', '', '', grup]
+  const v1 = [head,
+    v1Row('kolom', '', '#1 Boboiboy fan\'s'),
+    v1Row('extra', '{"groupName":"Suika Tess"}', ''),
+    v1Row('menang', '{"groupName":"Lama"}', 'Baru'),
+    v1Row('strip', '', '-'),
+    v1Row('none', '', 'None'),
+    v1Row('awalan', '', 'Grup terlucu'),
+    v1Row('english', '', 'group seru')]
+  const v2Row = (id: string, extra: string) =>
+    [id, '2025-01-01T00:00:00Z', 'SUIKA_BOT', 'C', '', '', `msg ${id}`, extra, '', 'Tampil', '', '']
+  const v2 = [V2_HEAD, v2Row('g1', '{"chatId":"1@g.us","groupName":"  "}'), v2Row('g2', '{"chatId":"1@g.us","groupName":"None"}')]
+  const byMsg = Object.fromEntries(plain(L.buildTestimonials(v1, v2)).map((t) => [t.message, t.label]))
+  expect(byMsg).toEqual({
+    kolom: 'Grup #1 Boboiboy fan\'s',
+    extra: 'Grup Suika Tess',
+    menang: 'Grup Baru',
+    strip: 'Pengguna grup',
+    none: 'Pengguna grup',
+    awalan: 'Grup terlucu',
+    english: 'group seru',
+    'msg g1': 'Pengguna grup',
+    'msg g2': 'Pengguna grup',
+  })
+})
+
+it('findPersonalData also scans the label', () => {
+  const payload = L.buildPayload([], [], [], '2026-01-01T00:00:00.000Z')
+  payload.testimonials = [{ id: 'a', name: 'A', label: 'Grup 0812 3456 7890', message: 'halo', created_at: '' }]
+  expect(plain(L.findPersonalData(payload))).toEqual(['Grup 0812 3456 7890'])
 })
 
 it('missing NamaTampil or Status column does not throw', () => {

@@ -84,7 +84,7 @@ Script membaca kolom **berdasarkan teks header di baris 1**, bukan huruf kolom.
 - Sumber: baris Feedback v1 dan v2 dengan `Status` = `Tampil` (trim, tidak peka huruf besar).
 - `id`: v2 memakai kolom `ID`. v1 memakai hash pendek dari `Time` + `MsgSource`, supaya stabil antar publikasi dan tidak memuat nomor HP.
 - `name`: `NamaTampil` kalau diisi. Kalau tidak, nama disingkat: kata pertama + inisial kata kedua dan titik ("Gabriel Nauly T." → "Gabriel N."). Satu kata tetap apa adanya. Nama kosong atau hanya tanda baca jadi "Suikahabat".
-- `label`: "Pengguna grup" atau "Chat pribadi". v1 dari akhiran `MsgSource` (`@g.us`/`@c.us`), v2 dari ada tidaknya `groupName` di JSON `ExtraInfo`. Kalau tidak bisa ditentukan, `null`.
+- `label`: "Grup <nama>" kalau nama grup diketahui (kolom `NamaGrup`, lalu `groupName` di JSON `ExtraInfo`; nilai "-" atau "None" dianggap kosong). Kalau tidak, "Pengguna grup" atau "Chat pribadi" dari akhiran `MsgSource` (v1) atau `chatId` di `ExtraInfo` (`@g.us`/`@c.us`). Kalau tidak bisa ditentukan, `null`.
 - `message`: kolom `Message` apa adanya (di-trim).
 - `created_at`: ISO 8601 dari kolom `Time`. Waktu v1 tanpa zona dianggap WIB (UTC+7).
 - Diurutkan dari yang terbaru, maksimal 30.
