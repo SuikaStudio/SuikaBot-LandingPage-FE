@@ -2,7 +2,6 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot, BotList, Identities } from '@/lib/api/types'
-import { formatNumber } from '@/lib/format'
 
 vi.hoisted(() => {
   process.env.__NEXT_TRAILING_SLASH = 'true'
@@ -40,12 +39,12 @@ describe('Hero', () => {
     render(<Hero />)
     const h1 = screen.getAllByRole('heading', { level: 1 })
     expect(h1).toHaveLength(1)
-    expect(h1[0]).toHaveTextContent('Ketik perintah, SuikaBot langsung membalas.')
-    expect(screen.getByText('Bot WhatsApp · by Suika Studio')).toBeInTheDocument()
+    expect(h1[0]).toHaveTextContent('Teman baru di WhatsApp, biar harimu lebih seru.')
+    expect(screen.queryByText(/by Suika Studio/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Chat SuikaBot' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Lihat commands' })).toHaveAttribute('href', '/commands/')
     expect(
-      screen.getByText('Simpan nomornya, ketik perintah, bot langsung membalas. Bisa di chat pribadi maupun grup.'),
+      screen.getByText('Chat SuikaBot kapan saja, sendirian atau ajak bareng di grup. Kirim .menu untuk mulai.'),
     ).toBeInTheDocument()
   })
 
@@ -71,32 +70,10 @@ describe('Hero', () => {
     expect(bg).toHaveAttribute('data-paused', 'false')
   })
 
-  it('shows real users, version and online count', async () => {
-    render(<Hero />)
-    const row = await screen.findByTestId('hero-info')
-    expect(row).toHaveTextContent(`${formatNumber(12345)} pengguna`)
-    expect(row).toHaveTextContent('versi 2.4.1')
-    expect(row).toHaveTextContent('2 nomor online')
-  })
-
-  it('renders no info row when the bots request fails', async () => {
-    getBots.mockRejectedValue(new Error('x'))
+  it('shows no user count or online row under the buttons', async () => {
     render(<Hero />)
     await new Promise((r) => setTimeout(r, 20))
-    expect(screen.queryByTestId('hero-info')).toBeNull()
     expect(screen.queryByText(/pengguna/)).toBeNull()
-  })
-
-  it('renders no info row when the identities request fails', async () => {
-    getIdentities.mockRejectedValue(new Error('x'))
-    render(<Hero />)
-    await new Promise((r) => setTimeout(r, 20))
-    expect(screen.queryByTestId('hero-info')).toBeNull()
-  })
-
-  it('renders no info row while loading', () => {
-    getBots.mockReturnValue(new Promise(() => {}))
-    render(<Hero />)
-    expect(screen.queryByTestId('hero-info')).toBeNull()
+    expect(screen.queryByText(/nomor online/)).toBeNull()
   })
 })

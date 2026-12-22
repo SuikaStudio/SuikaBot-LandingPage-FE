@@ -607,11 +607,9 @@
     font-size: 0.9375rem;
   }
 }
-/* Very narrow phones (down to 250px): tighter top spacing and one-line eyebrow so the phone head still shows. */
+/* Very narrow phones (down to 250px): tighter top spacing so the phone head still shows. */
 @media (max-width: 359px) {
   .hero-grid { padding-top: 1rem; }
-  .hero-eyebrow { font-size: 11px; letter-spacing: 0; }
-  [data-testid="hero-info"] { font-size: 11px; }
 }
 
 /* Large screens (1080p and up): scale rem-based type and spacing so the page does not look tiny. */
