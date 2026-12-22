@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['tests/setup.ts'],
+    // Components behave as if the API exists; tests for the no-API path stub it to ''.
+    env: { NEXT_PUBLIC_API_URL: 'https://api.test' },
     include: ['tests/**/*.test.{ts,tsx}'],
   },
 });

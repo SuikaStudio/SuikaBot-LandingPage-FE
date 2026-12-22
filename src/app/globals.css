@@ -730,3 +730,45 @@ body footer {
 body footer {
   contain-intrinsic-size: auto 800px;
 }
+
+/* Placeholder stats: split color layers over the cycling characters. */
+.stat-glitch {
+  position: relative;
+  display: inline-block;
+  color: var(--color-text);
+}
+.stat-glitch::before,
+.stat-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stat-glitch::before {
+  color: var(--color-salmon);
+  transform: translateX(-3px);
+  clip-path: inset(10% 0 55% 0);
+  mix-blend-mode: screen;
+}
+.stat-glitch::after {
+  color: var(--color-lime);
+  transform: translateX(3px);
+  clip-path: inset(58% 0 8% 0);
+  mix-blend-mode: screen;
+}
+:root[data-theme="light"] .stat-glitch::before,
+:root[data-theme="light"] .stat-glitch::after {
+  mix-blend-mode: multiply;
+}
+/* Censor bar: the frame turns into a solid redaction block. */
+.stat-glitch[data-mode="redact"] {
+  color: transparent;
+  background: var(--color-text);
+}
+.stat-glitch[data-mode="redact"]::before,
+.stat-glitch[data-mode="redact"]::after {
+  content: none;
+}
+/* Torn frame: the color layers jump further apart. */
+.stat-glitch[data-mode="shift"]::before { transform: translateX(-7px); }
+.stat-glitch[data-mode="shift"]::after { transform: translateX(7px); }
