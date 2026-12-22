@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { OpenChatButton } from '@/components/cta/OpenChatButton'
 import type { Testimonial } from '@/lib/api/types'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
+import { PauseButton } from '@/components/ui/PauseButton'
 
 const FEEDBACK_TEXT = 'Kirim .feedback di SuikaBot, pesan terpilih bisa tampil di sini.'
 // Roughly how long one row takes to travel its own length, per card in it.
@@ -156,13 +157,12 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
       <div className="tm-head mt-8 flex flex-wrap items-center justify-center gap-3 px-4">
         <OpenChatButton text=".feedback " label="Kirim feedback" location="testimonials" />
         {items.length > 0 && !reduced ? (
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-sm font-medium hover:bg-surface-2"
-          >
-            {paused ? 'Putar testimoni' : 'Jeda testimoni'}
-          </button>
+          <PauseButton
+            paused={paused}
+            onToggle={() => setPaused((p) => !p)}
+            pauseLabel="Jeda testimoni"
+            playLabel="Lanjutkan testimoni"
+          />
         ) : null}
       </div>
     </section>

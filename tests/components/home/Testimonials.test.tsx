@@ -68,7 +68,7 @@ describe('Testimonials', () => {
     expect(screen.getAllByText('Pengguna grup').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Pesan dari Rani').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: 'Jeda testimoni' }))
-    expect(screen.getByRole('button', { name: 'Putar testimoni' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lanjutkan testimoni' })).toBeInTheDocument()
     expect(document.querySelector('.tm-wall')).toHaveAttribute('data-paused', 'true')
   })
 

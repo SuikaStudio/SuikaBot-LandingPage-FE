@@ -8,6 +8,7 @@ import { formatNumber } from '@/lib/format'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
 import { useRemote } from '@/lib/hooks/useRemote'
 import { SectionShell } from './SectionShell'
+import { PauseButton } from '@/components/ui/PauseButton'
 
 const COUNT_MS = 900
 
@@ -140,13 +141,12 @@ function PendingStats() {
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <p className="text-sm text-muted">Angka aslinya menyusul begitu datanya siap.</p>
         {reduced ? null : (
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-sm font-medium hover:bg-surface-2"
-          >
-            {paused ? 'Putar animasi' : 'Jeda animasi'}
-          </button>
+          <PauseButton
+            paused={paused}
+            onToggle={() => setPaused((p) => !p)}
+            pauseLabel="Jeda animasi"
+            playLabel="Lanjutkan animasi"
+          />
         )}
       </div>
     </>

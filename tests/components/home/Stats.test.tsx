@@ -107,7 +107,7 @@ describe('Stats', () => {
     const frozen = first()
     await new Promise((r) => setTimeout(r, 300))
     expect(first()).toBe(frozen)
-    expect(screen.getByRole('button', { name: 'Putar animasi' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lanjutkan animasi' })).toBeInTheDocument()
   })
 
   it('stays still with no pause button when reduced motion is on', async () => {
